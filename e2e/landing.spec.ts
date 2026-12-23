@@ -7,6 +7,8 @@ for (const width of [360, 768, 1440]) {
     page.on("pageerror", (e) => problems.push(e.message));
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
+    await expect(page.getByRole("button", { name: "Try the demo" }).nth(1)).toBeInViewport({ ratio: 1 }); // The first one is in the header.
+    for (const state of ["Message failed.", "Needs a reply.", "No next action."]) await expect(page.getByText(state, { exact: true })).toBeVisible();
     const rules = page.getByRole("region", { name: "It keeps asking" });
     await expect(rules.getByText(/^Not sent/)).toHaveCount(0);
     for (const [choice, reason] of [["She books", "Not sent. A visit is booked."], ["She replies", "Not sent. She replied."], ["She sends STOP", "Not sent. She asked for no messages."]]) {

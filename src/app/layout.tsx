@@ -12,7 +12,7 @@ const overpass = localFont({
 });
 
 export const metadata: Metadata = {
-  title: { default: "Lead board: a reply for every enquiry, and follow-ups until they book", template: "%s | Harrow & Pike Roofing" },
+  title: { default: "Pegboard: a reply for every enquiry, and follow-ups until they book", template: "%s | Harrow & Pike Roofing" },
   description: "Replies to every enquiry at once, follows up until the visit is booked, and keeps each job on one board. Try the demo without signing up.",
 };
 export const viewport: Viewport = { themeColor: "#d3d9de" };

@@ -38,7 +38,7 @@ export function FollowUps({ cards }: { cards: Record<Choice, ReactNode> }) {
               <p className="mt-1 text-[0.9375rem] leading-snug text-ink/85 lg:min-h-16">{m.why}</p>
               <div className="relative mt-3 flex-1">
                 <p className="bubble h-full rounded-xl bg-white px-3.5 py-3 text-[0.9375rem] leading-snug">{m.text} <span className="font-semibold underline underline-offset-4">open booking page</span></p>
-                {off && <p className="absolute inset-0 grid place-content-center rounded-xl border-2 border-dashed border-field bg-slot p-4 text-center font-semibold">{unsent}</p>}
+                {off && <p key={choice} className="cancel absolute inset-0 grid place-content-center rounded-xl border-2 border-dashed border-field bg-slot p-4 text-center font-semibold">{unsent}</p>}
               </div>
             </li>
           );
