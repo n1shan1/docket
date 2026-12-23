@@ -4,7 +4,7 @@ A lead board for a service business. Every enquiry becomes one clear lead, gets 
 
 This is a concept project. Harrow & Pike Roofing, its team and its customers are invented. Nothing is sent to anyone.
 
-**Status:** all four steps are built: the lead inbox, automatic messages, booking and a split-screen demo. It isn't deployed. Messages go to a simulated phone, and the calendar is the app's own. Real WhatsApp, email and Cal.com are not connected.
+**Status:** all four steps are built: the lead inbox, automatic messages, booking and a split-screen demo. The demo is live at https://docket.nishantdev.online. Messages go to a simulated phone, and the calendar is the app's own. Real WhatsApp, email and Cal.com are not connected.
 
 ## Run it
 
@@ -104,7 +104,7 @@ Follow-ups stop when the customer replies, asks again or opts out, when a visit 
 
 ## Put it on Vercel
 
-It hasn't been deployed yet. The production build was tested on a laptop with the settings Vercel uses.
+The demo runs on Vercel and Supabase at https://docket.nishantdev.online. To put up your own copy:
 
 1. **Create a Supabase project** and add the tables. Read the list of changes before you accept:
 
