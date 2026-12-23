@@ -4,9 +4,9 @@ import { redirect } from "next/navigation";
 import { Header } from "@/components/header";
 import { RefreshOnReturn } from "@/components/refresh-on-return";
 import { TCard, TOP } from "@/components/tcard";
-import { myBusiness } from "@/lib/session";
-import { closedLeads, CLOSED_SHOWN, countClosed, openLeads } from "@/lib/store";
-import { formatTime, OPEN, STATUS, todayIn, URGENCY } from "@/lib/words";
+import { businessNow, myBusiness } from "@/lib/session";
+import { boardLeads, closedLeads, CLOSED_SHOWN, countClosed, hasFailed } from "@/lib/store";
+import { formatTime, isOpen, OPEN, STATUS, todayIn, URGENCY } from "@/lib/words";
 
 export const metadata: Metadata = { title: "Lead board", robots: { index: false } };
 
@@ -21,13 +21,19 @@ export default async function PipelinePage({ searchParams }: PageProps<"/pipelin
   const business = await myBusiness();
   if (!business) redirect("/");
   const { show } = await searchParams;
-  const today = todayIn(business.time_zone);
-  const [open, closedCount] = await Promise.all([openLeads(), countClosed()]);
+  const now = businessNow(business);
+  const today = todayIn(business.time_zone, now);
+  const [leads, closedCount] = await Promise.all([boardLeads(), countClosed()]);
+  const open = leads.filter((l) => isOpen(l.status));
+  const waiting = leads.filter((l) => l.needs_reply_since);
+  const failed = open.filter(hasFailed);
   const unplanned = open.filter((l) => !l.next_action);
   const overdue = open.filter((l) => l.next_action_on && l.next_action_on < today);
-  const shown = show === "unplanned" ? unplanned : show === "overdue" ? overdue : open;
+  const shown = show === "waiting" ? waiting : show === "failed" ? failed : show === "unplanned" ? unplanned : show === "overdue" ? overdue : open;
   const views = [
     ["", "All open", open.length],
+    ["waiting", "Needs a reply", waiting.length],
+    ["failed", "Message failed", failed.length],
     ["unplanned", "No next action", unplanned.length],
     ["overdue", "Overdue", overdue.length],
     ["closed", "Closed", closedCount],
@@ -35,7 +41,7 @@ export default async function PipelinePage({ searchParams }: PageProps<"/pipelin
   const current = views.find(([key]) => key === show)?.[0] ?? "";
   return (
     <>
-      <Header form={business.form_id} />
+      <Header business={business} />
       <RefreshOnReturn />
       <main className="mx-auto w-full max-w-[90rem] flex-1 px-4 py-6 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
@@ -43,7 +49,7 @@ export default async function PipelinePage({ searchParams }: PageProps<"/pipelin
           <nav aria-label="Show" className="flex flex-wrap gap-2">
             {views.map(([key, label, count]) => (
               <Link key={key} href={key ? `/pipeline?show=${key}` : "/pipeline"} aria-current={current === key ? "page" : undefined}
-                className={`button ${current === key ? "" : "quiet"} ${current !== key && count && (key === "unplanned" || key === "overdue") ? "text-alarm!" : ""}`}>
+                className={`button ${current === key ? "" : "quiet"} ${current !== key && count && key && key !== "closed" ? "text-alarm!" : ""}`}>
                 {label} {count}
               </Link>
             ))}
@@ -60,12 +66,18 @@ export default async function PipelinePage({ searchParams }: PageProps<"/pipelin
                 return (
                   <section key={status} aria-labelledby={status} className="rounded bg-slot p-3 xl:min-h-[60svh]">
                     <h2 id={status} className="flex justify-between px-1 pt-1 text-lg font-extrabold">{STATUS[status]} <span className="font-semibold">{leads.length}</span></h2>
-                    {leads.length ? <ul className="mt-3 grid gap-4">{leads.map((l) => <li key={l.id}><TCard lead={l} today={today} /></li>)}</ul>
+                    {leads.length ? <ul className="mt-3 grid gap-4">{leads.map((l) => <li key={l.id}><TCard lead={l} today={today} now={now} /></li>)}</ul>
                       : <p className="mt-3 rounded border-[1.5px] border-dashed border-edge p-3 text-[0.9375rem]">{current ? "None here." : EMPTY[status]}</p>}
                   </section>
                 );
               })}
             </div>
+            {shown.some((l) => !isOpen(l.status)) && (
+              <section aria-labelledby="wrote-again" className="mt-4 rounded bg-slot p-3">
+                <h2 id="wrote-again" className="px-1 pt-1 text-lg font-extrabold">Closed, but the customer wrote again</h2>
+                <ul className="mt-3 grid gap-4 md:grid-cols-2 xl:grid-cols-4">{shown.filter((l) => !isOpen(l.status)).map((l) => <li key={l.id}><TCard lead={l} today={today} now={now} /></li>)}</ul>
+              </section>
+            )}
           </>
         )}
       </main>

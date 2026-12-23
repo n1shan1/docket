@@ -4,7 +4,9 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { session } from "./session";
+import { myBusiness, session } from "./session";
+import { admin } from "./admin";
+import { sendDue } from "./send-due";
 import { startVisitor } from "./visitor";
 import { STATUSES, type Status } from "./words";
 
@@ -53,5 +55,46 @@ export async function finishNextAction(lead: string) {
 export async function acceptDetail(message: string, field: string) {
   const { error } = await (await session()).rpc("use_detail", { p_message: id.parse(message), p_field: field });
   if (error) return FAILED;
+  revalidatePath("/", "layout");
+}
+
+/** Runs one of the owner's message functions. The database checks that the lead is theirs. */
+async function manage(call: "stop_messages" | "opt_out_customer" | "mark_answered", lead: string) {
+  const { error } = await (await session()).rpc(call, { p_lead: id.parse(lead) });
+  if (error) return FAILED;
+  revalidatePath("/", "layout");
+}
+export async function stopMessages(lead: string) { return manage("stop_messages", lead); }
+export async function optOut(lead: string) { return manage("opt_out_customer", lead); }
+export async function markAnswered(lead: string) { return manage("mark_answered", lead); }
+
+export async function retryMessage(message: string) {
+  const business = await myBusiness();
+  const { error } = await (await session()).rpc("retry_message", { p_message: id.parse(message) });
+  if (error || !business) return FAILED;
+  await sendDue(business.id);
+  revalidatePath("/", "layout");
+}
+
+/** Demo only. Moves the clock to this lead's next message and sends what is due by then. */
+export async function skipAhead(lead: string) {
+  const business = await myBusiness();
+  const { error } = await (await session()).rpc("skip_ahead", { p_lead: id.parse(lead) });
+  if (error || !business) return FAILED;
+  await sendDue(business.id);
+  revalidatePath("/", "layout");
+}
+
+/** Demo only. Answers as the customer, the way a provider would report it. */
+export async function replyAsCustomer(lead: string, channel: "whatsapp" | "email", body: string) {
+  const text = body.trim();
+  if (!text) return "Write a message first.";
+  const db = await session();
+  const { data } = await db.auth.getUser();
+  if (!data.user?.is_anonymous) return FAILED;
+  const { data: own } = await db.from("lead").select("business_id, customer(phone, email)").eq("id", id.parse(lead)).maybeSingle().throwOnError();
+  const from = channel === "whatsapp" ? own?.customer.phone : own?.customer.email;
+  if (!own || !from) return FAILED;
+  await admin().rpc("receive_reply", { p_business: own.business_id, p_channel: channel === "whatsapp" ? "whatsapp" : "email", p_from: from, p_body: text, p_external_id: `simulated:${crypto.randomUUID()}` }).throwOnError();
   revalidatePath("/", "layout");
 }

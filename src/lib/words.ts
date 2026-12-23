@@ -7,8 +7,15 @@ export const isOpen = (status: string) => status !== "won" && status !== "lost";
 export const URGENCY: Record<string, string> = { emergency: "Emergency", soon: "This week", flexible: "Flexible" };
 export const SOURCE: Record<string, string> = { website_form: "website form", ai_receptionist: "AI receptionist" };
 
-export function ago(time: string, now = Date.now()): string {
-  const minutes = Math.max(0, Math.floor((now - Date.parse(time)) / 60_000));
+export const CHANNEL: Record<string, string> = { whatsapp: "WhatsApp", email: "email" };
+export const STEP: Record<string, string> = { instant: "First reply", follow_up_1: "First follow-up", follow_up_2: "Second follow-up", follow_up_3: "Last follow-up", ack: "Answer to the new enquiry" };
+export const STOPPED: Record<string, string> = {
+  replied: "the customer replied", asked_again: "the customer asked again", booked: "a visit is booked", closed: "the lead is closed",
+  opted_out: "the customer asked for no messages", owner: "you stopped them", no_consent: "the customer hasn’t agreed to messages",
+};
+
+export function ago(time: string, now: Date): string {
+  const minutes = Math.max(0, Math.floor((now.getTime() - Date.parse(time)) / 60_000));
   if (minutes < 1) return "just now";
   if (minutes < 60) return `${minutes} min ago`;
   if (minutes < 48 * 60) return `${Math.floor(minutes / 60)} h ago`;

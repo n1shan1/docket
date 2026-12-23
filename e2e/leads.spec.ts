@@ -34,7 +34,7 @@ test("a customer who asks twice is one lead, with both enquiries in its history"
   await expect(history).toContainText("Now it's pouring in");
   await expect(history).toContainText("Gave a different address: 8 Fennel Court");
   await history.getByRole("button", { name: "Use this address" }).click();
-  await expect(page.getByRole("region", { name: "Customer" })).toContainText("8 Fennel Court");
+  await expect(page.getByRole("region", { name: "Customer", exact: true })).toContainText("8 Fennel Court");
 });
 
 test("the owner plans, moves and closes a lead, and a later enquiry starts a new one", async ({ board: page, form }) => {
@@ -57,7 +57,7 @@ test("the owner plans, moves and closes a lead, and a later enquiry starts a new
   await submit(page);
   await thanks(page);
   await page.goto(closed);
-  await expect(page.getByRole("region", { name: "Customer" })).toContainText("Leak repair, new");
+  await expect(page.getByRole("region", { name: "Customer", exact: true })).toContainText("Leak repair, new");
   await page.getByRole("button", { name: "New", exact: true }).click();
   await expect(page.getByText("This customer already has another open lead. Close that one first.")).toBeVisible();
 });

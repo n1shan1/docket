@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { acceptDetail, assign, changeStatus, finishNextAction, setNextAction } from "@/lib/actions";
+import { acceptDetail, assign, changeStatus, finishNextAction, markAnswered, optOut, replyAsCustomer, retryMessage, setNextAction, skipAhead, stopMessages } from "@/lib/actions";
 import { STATUS, STATUSES } from "@/lib/words";
 
 const FAILED = "That didn't save. Try again.";
@@ -78,5 +78,33 @@ export function UseDetail({ message, field, label }: { message: string; field: s
       <button type="button" disabled={pending} className="link inline-flex min-h-11 items-center font-semibold" onClick={() => run(() => acceptDetail(message, field))}>{pending ? "Saving…" : `Use this ${label.toLowerCase()}`}</button>
       {problem}
     </>
+  );
+}
+
+const DO = { retry: retryMessage, skip: skipAhead, stop: stopMessages, optOut, answered: markAnswered };
+/** One button for one change, with its own waiting and error states. */
+export function ActionButton({ action, target, label, busy, main }: { action: keyof typeof DO; target: string; label: string; busy: string; main?: boolean }) {
+  const { pending, run, problem } = useChange();
+  return (
+    <div>
+      <button type="button" disabled={pending} className={`button ${main ? "" : "quiet"}`} onClick={() => run(() => DO[action](target))}>{pending ? busy : label}</button>
+      {problem}
+    </div>
+  );
+}
+
+export function CustomerReply({ lead, channel }: { lead: string; channel: "whatsapp" | "email" }) {
+  const { pending, run, problem } = useChange();
+  const [text, setText] = useState("");
+  return (
+    <form className="mt-4" onSubmit={(e) => { e.preventDefault(); run(async () => { const failed = await replyAsCustomer(lead, channel, text); if (!failed) setText(""); return failed; }); }}>
+      <label htmlFor="reply" className="font-semibold">Reply as the customer</label>
+      <p className="text-sm text-muted">Try &ldquo;Thursday works&rdquo; or STOP.</p>
+      <div className="mt-1 flex gap-2">
+        <input id="reply" className="field" value={text} maxLength={2000} autoComplete="off" onChange={(e) => setText(e.target.value)} />
+        <button disabled={pending} className="button shrink-0">{pending ? "Sending…" : "Send"}</button>
+      </div>
+      {problem}
+    </form>
   );
 }

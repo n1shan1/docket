@@ -1,8 +1,10 @@
-import { createHash, timingSafeEqual } from "node:crypto";
+import { after } from "next/server";
 import { admin } from "@/lib/admin";
 import { enquirySchema, fieldErrors, type Fields } from "@/lib/enquiry";
 import { limit } from "@/lib/env";
+import { hasKey } from "@/lib/keys";
 import { formatPhone } from "@/lib/phone";
+import { sendDue } from "@/lib/send-due";
 import { clientKey } from "@/lib/visitor";
 
 const MAX_BYTES = 20_000;
@@ -12,16 +14,12 @@ const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods
 const reply = (status: number, body: object) => Response.json(body, { status, headers: { ...CORS, "Cache-Control": "no-store" } });
 const refuse = (status: number, error: string, fields?: Fields) => reply(status, { error, fields });
 
-const hash = (text: string) => createHash("sha256").update(text).digest();
-
 export const OPTIONS = () => new Response(null, { status: 204, headers: CORS });
 
 export async function POST(request: Request) {
   // The receptionist's server proves itself with a key. A wrong key is refused, not treated as a form.
-  const given = request.headers.get("authorization");
-  const key = process.env.RECEPTIONIST_KEY;
-  const receptionist = !!given && !!key && timingSafeEqual(hash(given), hash(`Bearer ${key}`));
-  if (given && !receptionist) return refuse(401, "The key is wrong.");
+  const receptionist = hasKey(request, process.env.RECEPTIONIST_KEY);
+  if (request.headers.has("authorization") && !receptionist) return refuse(401, "The key is wrong.");
 
   const text = await request.text();
   if (text.length > MAX_BYTES) return refuse(413, "That's too long. Shorten your message.");
@@ -36,7 +34,7 @@ export async function POST(request: Request) {
   const e = parsed.data;
 
   const db = admin();
-  const { data: business } = await db.from("business").select("phone, services").eq("form_id", e.form).maybeSingle().throwOnError();
+  const { data: business } = await db.from("business").select("id, phone, services").eq("form_id", e.form).maybeSingle().throwOnError();
   if (!business) return refuse(404, "This form is no longer in use.");
   const call = `Call ${formatPhone(business.phone)} instead.`;
   if (!business.services.includes(e.service)) return refuse(400, "Check the marked answers.", { service: "Choose a service from the list." });
@@ -54,6 +52,8 @@ export async function POST(request: Request) {
   }).single().throwOnError();
   if (data.outcome === "unknown_form") return refuse(404, "This form is no longer in use.");
   if (data.outcome === "day_limit") return refuse(429, `We can't take more enquiries here today. ${call}`);
+  // Sends the first reply now. If this is cut short, the message is still planned and the timer sends it.
+  after(() => sendDue(business.id).catch((error) => console.error("Couldn't send the first reply", error)));
   // The public answer is always the same. A different one would tell strangers whose number is already a customer's.
   return reply(200, receptionist ? { received: true, outcome: data.outcome, lead: data.lead_id } : { received: true });
 }

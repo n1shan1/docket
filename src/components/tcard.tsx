@@ -1,10 +1,10 @@
 import Link from "next/link";
-import type { Card } from "@/lib/store";
+import { hasFailed, type Card } from "@/lib/store";
 import { ago, formatDay, isOpen, STATUS, URGENCY } from "@/lib/words";
 
 export const TOP: Record<string, string> = { emergency: "bg-tomato", soon: "bg-marigold", flexible: "bg-sky" };
 
-export function TCard({ lead: l, today }: { lead: Card; today: string }) {
+export function TCard({ lead: l, today, now }: { lead: Card; today: string; now: Date }) {
   const overdue = l.next_action_on && l.next_action_on < today;
   return (
     <article className="relative">
@@ -17,8 +17,10 @@ export function TCard({ lead: l, today }: { lead: Card; today: string }) {
       <div className="tcard-body text-[0.9375rem] leading-snug">
         <p className="font-semibold">{l.service}</p>
         <p className="mt-0.5 text-muted">
-          {l.enquiries > 1 ? `Asked ${l.enquiries} times, last ${ago(l.last_enquiry_at)}` : `Asked ${ago(l.created_at)}`}
+          {l.enquiries > 1 ? `Asked ${l.enquiries} times, last ${ago(l.last_enquiry_at, now)}` : `Asked ${ago(l.created_at, now)}`}
         </p>
+        {l.needs_reply_since && <p className="mt-2 border-t border-rule pt-2 font-semibold text-alarm">Needs a reply, wrote {ago(l.needs_reply_since, now)}</p>}
+        {isOpen(l.status) && hasFailed(l) && <p className="mt-2 border-t border-rule pt-2 font-semibold text-alarm">Message failed</p>}
         {isOpen(l.status) && (
           <p className={`mt-2 border-t border-rule pt-2 ${!l.next_action || overdue ? "font-semibold text-alarm" : ""}`}>
             {l.next_action ? `${l.next_action}, ${overdue ? "was due " : ""}${formatDay(l.next_action_on!, today)}` : "No next action"}

@@ -25,12 +25,12 @@ it("works out days where the business is, not where the server is", () => {
   const lateEvening = new Date("2026-12-24T03:30:00Z"); // Still Dec 23 in New York.
   expect(todayIn("America/New_York", lateEvening)).toBe("2026-12-23");
   expect(["2026-12-22", "2026-12-23", "2026-12-24", "2027-01-02"].map((d) => formatDay(d, "2026-12-23"))).toEqual(["yesterday", "today", "tomorrow", "Jan 2"]);
-  expect([0, 24, 60 * 5, 60 * 72].map((m) => ago(new Date(0).toISOString(), m * 60_000))).toEqual(["just now", "24 min ago", "5 h ago", "3 days ago"]);
+  expect([0, 24, 60 * 5, 60 * 72].map((m) => ago(new Date(0).toISOString(), new Date(m * 60_000)))).toEqual(["just now", "24 min ago", "5 h ago", "3 days ago"]);
 });
 
 it("refuses to start with missing or unsafe settings", () => {
   const env = { SUPABASE_URL: "x", SUPABASE_SECRET_KEY: "sb_secret_x", SUPABASE_PUBLISHABLE_KEY: "sb_publishable_x", CLIENT_IP_HEADER: "x-real-ip" };
   expect(checkSettings(env)).toEqual({ problems: [], warnings: [] });
   expect(checkSettings({}).problems).toHaveLength(3);
-  for (const bad of [{ SUPABASE_PUBLISHABLE_KEY: "sb_secret_y" }, { RECEPTIONIST_KEY: "short" }, { ENQUIRY_LIMIT: "ten" }]) expect(checkSettings({ ...env, ...bad }).problems).toHaveLength(1);
+  for (const bad of [{ SUPABASE_PUBLISHABLE_KEY: "sb_secret_y" }, { RECEPTIONIST_KEY: "short" }, { ENQUIRY_LIMIT: "ten" }, { MESSAGE_TIMER: "off" }]) expect(checkSettings({ ...env, ...bad }).problems).toHaveLength(1);
 });

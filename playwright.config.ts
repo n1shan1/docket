@@ -9,6 +9,6 @@ export default defineConfig({
   webServer: {
     command: `npm run start -- --port ${PORT}`,
     url: `http://localhost:${PORT}`,
-    env: { DEMO_START_LIMIT: "100000", ENQUIRY_LIMIT: "100000", RECEPTIONIST_KEY: "test-receptionist-key-000000000000" },
+    env: { DEMO_START_LIMIT: "100000", ENQUIRY_LIMIT: "100000", RECEPTIONIST_KEY: "test-receptionist-key-000000000000", CRON_KEY: "test-cron-key-00000000000000000000" },
   },
 });

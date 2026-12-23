@@ -29,7 +29,7 @@ export type Database = {
                   }
                   ComputedFields: never
                   Insert: {
-                    "action": string,"actor": string,"business_id": string,"created_at"?: string,"detail"?: NonNullable<Json>,"id"?: never,"record_id": string,"record_type": string
+                    "action": string,"actor": string,"business_id": string,"created_at": string,"detail"?: NonNullable<Json>,"id"?: never,"record_id": string,"record_type": string
                   }
                   Update: {
                     "action"?: string,"actor"?: string,"business_id"?: string,"created_at"?: string,"detail"?: NonNullable<Json>,"id"?: never,"record_id"?: string,"record_type"?: string
@@ -45,28 +45,28 @@ isOneToOne: false
                   ]
                 },"business": {
                   Row: {
-                    "created_at": string,"form_id": string,"id": string,"name": string,"owner_id": string,"phone": string,"services": (string)[],"time_zone": string
+                    "clock_ahead": string,"clock_ahead_seconds": number | null,"created_at": string,"form_id": string,"hours": NonNullable<Json>,"id": string,"name": string,"owner_id": string,"phone": string,"services": (string)[],"time_zone": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"form_id"?: string,"id"?: string,"name": string,"owner_id": string,"phone": string,"services": (string)[],"time_zone": string
+                    "clock_ahead"?: string,"clock_ahead_seconds"?: never,"created_at"?: string,"form_id"?: string,"hours"?: NonNullable<Json>,"id"?: string,"name": string,"owner_id": string,"phone": string,"services": (string)[],"time_zone": string
                   }
                   Update: {
-                    "created_at"?: string,"form_id"?: string,"id"?: string,"name"?: string,"owner_id"?: string,"phone"?: string,"services"?: (string)[],"time_zone"?: string
+                    "clock_ahead"?: string,"clock_ahead_seconds"?: never,"created_at"?: string,"form_id"?: string,"hours"?: NonNullable<Json>,"id"?: string,"name"?: string,"owner_id"?: string,"phone"?: string,"services"?: (string)[],"time_zone"?: string
                   }
                   Relationships: [
                     
                   ]
                 },"customer": {
                   Row: {
-                    "address": string | null,"business_id": string,"created_at": string,"email": string | null,"email_consent": boolean,"id": string,"name": string,"phone": string,"whatsapp_consent": boolean
+                    "address": string | null,"business_id": string,"created_at": string,"email": string | null,"email_consent": boolean,"id": string,"name": string,"opted_out_at": string | null,"phone": string,"whatsapp_consent": boolean,"channel_for": string | null
                   }
-                  ComputedFields: never
+                  ComputedFields: "channel_for"
                   Insert: {
-                    "address"?: string | null,"business_id": string,"created_at"?: string,"email"?: string | null,"email_consent"?: boolean,"id"?: string,"name": string,"phone": string,"whatsapp_consent"?: boolean
+                    "address"?: string | null,"business_id": string,"created_at"?: string,"email"?: string | null,"email_consent"?: boolean,"id"?: string,"name": string,"opted_out_at"?: string | null,"phone": string,"whatsapp_consent"?: boolean
                   }
                   Update: {
-                    "address"?: string | null,"business_id"?: string,"created_at"?: string,"email"?: string | null,"email_consent"?: boolean,"id"?: string,"name"?: string,"phone"?: string,"whatsapp_consent"?: boolean
+                    "address"?: string | null,"business_id"?: string,"created_at"?: string,"email"?: string | null,"email_consent"?: boolean,"id"?: string,"name"?: string,"opted_out_at"?: string | null,"phone"?: string,"whatsapp_consent"?: boolean
                   }
                   Relationships: [
                     {
@@ -79,14 +79,14 @@ isOneToOne: false
                   ]
                 },"lead": {
                   Row: {
-                    "assigned_to": string | null,"business_id": string,"created_at": string,"customer_id": string,"enquiries": number,"first_reply_at": string | null,"id": string,"last_enquiry_at": string,"next_action": string | null,"next_action_on": string | null,"service": string,"source": string,"status": string,"urgency": string
+                    "assigned_to": string | null,"business_id": string,"created_at": string,"customer_id": string,"enquiries": number,"first_reply_at": string | null,"follow_ups_stopped": string | null,"id": string,"last_enquiry_at": string,"needs_reply_since": string | null,"next_action": string | null,"next_action_on": string | null,"service": string,"source": string,"status": string,"urgency": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "assigned_to"?: string | null,"business_id": string,"created_at"?: string,"customer_id": string,"enquiries"?: number,"first_reply_at"?: string | null,"id"?: string,"last_enquiry_at"?: string,"next_action"?: string | null,"next_action_on"?: string | null,"service": string,"source": string,"status"?: string,"urgency": string
+                    "assigned_to"?: string | null,"business_id": string,"created_at"?: string,"customer_id": string,"enquiries"?: number,"first_reply_at"?: string | null,"follow_ups_stopped"?: string | null,"id"?: string,"last_enquiry_at"?: string,"needs_reply_since"?: string | null,"next_action"?: string | null,"next_action_on"?: string | null,"service": string,"source": string,"status"?: string,"urgency": string
                   }
                   Update: {
-                    "assigned_to"?: string | null,"business_id"?: string,"created_at"?: string,"customer_id"?: string,"enquiries"?: number,"first_reply_at"?: string | null,"id"?: string,"last_enquiry_at"?: string,"next_action"?: string | null,"next_action_on"?: string | null,"service"?: string,"source"?: string,"status"?: string,"urgency"?: string
+                    "assigned_to"?: string | null,"business_id"?: string,"created_at"?: string,"customer_id"?: string,"enquiries"?: number,"first_reply_at"?: string | null,"follow_ups_stopped"?: string | null,"id"?: string,"last_enquiry_at"?: string,"needs_reply_since"?: string | null,"next_action"?: string | null,"next_action_on"?: string | null,"service"?: string,"source"?: string,"status"?: string,"urgency"?: string
                   }
                   Relationships: [
                     {
@@ -111,14 +111,14 @@ isOneToOne: false
                   ]
                 },"message": {
                   Row: {
-                    "body": string,"business_id": string,"channel": string,"delivery_status": string,"details": NonNullable<Json>,"direction": string,"id": string,"lead_id": string,"sent_at": string,"submission_id": string | null
+                    "attempts": number,"body": string,"business_id": string,"channel": string,"claimed_until": string | null,"delivery_status": string,"details": NonNullable<Json>,"direction": string,"due_at": string | null,"external_id": string | null,"failure": string | null,"id": string,"lead_id": string,"send_key": string | null,"sent_at": string | null,"step": string | null,"stop_reason": string | null,"submission_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "body"?: string,"business_id": string,"channel": string,"delivery_status"?: string,"details"?: NonNullable<Json>,"direction": string,"id"?: string,"lead_id": string,"sent_at"?: string,"submission_id"?: string | null
+                    "attempts"?: number,"body"?: string,"business_id": string,"channel": string,"claimed_until"?: string | null,"delivery_status"?: string,"details"?: NonNullable<Json>,"direction": string,"due_at"?: string | null,"external_id"?: string | null,"failure"?: string | null,"id"?: string,"lead_id": string,"send_key"?: string | null,"sent_at"?: string | null,"step"?: string | null,"stop_reason"?: string | null,"submission_id"?: string | null
                   }
                   Update: {
-                    "body"?: string,"business_id"?: string,"channel"?: string,"delivery_status"?: string,"details"?: NonNullable<Json>,"direction"?: string,"id"?: string,"lead_id"?: string,"sent_at"?: string,"submission_id"?: string | null
+                    "attempts"?: number,"body"?: string,"business_id"?: string,"channel"?: string,"claimed_until"?: string | null,"delivery_status"?: string,"details"?: NonNullable<Json>,"direction"?: string,"due_at"?: string | null,"external_id"?: string | null,"failure"?: string | null,"id"?: string,"lead_id"?: string,"send_key"?: string | null,"sent_at"?: string | null,"step"?: string | null,"stop_reason"?: string | null,"submission_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -149,6 +149,32 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"simulated_delivery": {
+                  Row: {
+                    "body": string,"business_id": string,"channel": string,"lead_id": string,"received_at": string,"recipient": string,"send_key": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"business_id": string,"channel": string,"lead_id": string,"received_at": string,"recipient": string,"send_key": string
+                  }
+                  Update: {
+                    "body"?: string,"business_id"?: string,"channel"?: string,"lead_id"?: string,"received_at"?: string,"recipient"?: string,"send_key"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "simulated_delivery_business_id_fkey"
+      columns: ["business_id"]
+isOneToOne: false
+      referencedRelation: "business"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "simulated_delivery_lead_id_fkey"
+      columns: ["lead_id"]
+isOneToOne: false
+      referencedRelation: "lead"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"team_member": {
                   Row: {
                     "business_id": string,"id": string,"name": string
@@ -178,16 +204,94 @@ isOneToOne: false
             "allow_use":
 { Args: { "p_client": string,"p_limit": number }; Returns: boolean
                            },
+"business_now":
+{ Args: { "p_business": string }; Returns: string
+                           },
+"channel_for":
+{ Args: { "c": Omit<Database["public"]['Tables']["customer"]['Row'], Database["public"]['Tables']["customer"]['ComputedFields']> }; Returns: string
+                           },
+"claim_due_messages":
+{ Args: { "p_business"?: string,"p_limit"?: number }; Returns: {
+              "at": string,"attempt": number,"body": string,"business_id": string,"channel": string,"id": string,"lead_id": string,"recipient": string,"send_key": string,"step": string
+            }[]
+                           },
 "clear_old_demos":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
+"finish_message":
+{ Args: { "p_external_id"?: string,"p_failure"?: string,"p_id": string,"p_sent": boolean }; Returns: undefined
+                           },
+"mark_answered":
+{ Args: { "p_lead": string }; Returns: undefined
+                           },
+"message_text":
+{ Args: { "b": Omit<Database["public"]['Tables']["business"]['Row'], Database["public"]['Tables']["business"]['ComputedFields']>,"c": Omit<Database["public"]['Tables']["customer"]['Row'], Database["public"]['Tables']["customer"]['ComputedFields']>,"l": Omit<Database["public"]['Tables']["lead"]['Row'], Database["public"]['Tables']["lead"]['ComputedFields']>,"p_step": string }; Returns: string
+                           },
+"next_open":
+{ Args: { "b": Omit<Database["public"]['Tables']["business"]['Row'], Database["public"]['Tables']["business"]['ComputedFields']>,"p_at": string }; Returns: string
+                           },
+"opt_out_customer":
+{ Args: { "p_lead": string }; Returns: undefined
+                           },
+"own_lead":
+{ Args: { "p_lead": string }; Returns: {
+              "assigned_to": string | null,
+"business_id": string,
+"created_at": string,
+"customer_id": string,
+"enquiries": number,
+"first_reply_at": string | null,
+"follow_ups_stopped": string | null,
+"id": string,
+"last_enquiry_at": string,
+"needs_reply_since": string | null,
+"next_action": string | null,
+"next_action_on": string | null,
+"service": string,
+"source": string,
+"status": string,
+"urgency": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "lead"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "receive_enquiry":
 { Args: { "p_address"?: string,"p_day_limit"?: number,"p_email"?: string,"p_email_consent"?: boolean,"p_form": string,"p_name": string,"p_note"?: string,"p_phone": string,"p_service": string,"p_source": string,"p_submission": string,"p_urgency": string,"p_whatsapp_consent"?: boolean }; Returns: {
               "lead_id": string,"outcome": string
             }[]
                            },
+"receive_reply":
+{ Args: { "p_body": string,"p_business": string,"p_channel": string,"p_external_id": string,"p_from": string }; Returns: string
+                           },
+"record_opt_out":
+{ Args: { "p_actor": string,"p_customer": string,"p_lead": string }; Returns: undefined
+                           },
+"retry_message":
+{ Args: { "p_message": string }; Returns: boolean
+                           },
+"schedule_follow_up":
+{ Args: { "p_lead": string }; Returns: undefined
+                           },
+"schedule_message":
+{ Args: { "p_due": string,"p_key": string,"p_lead": string,"p_step": string }; Returns: undefined
+                           },
+"seed_leads":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"skip_ahead":
+{ Args: { "p_lead": string }; Returns: boolean
+                           },
 "start_demo":
 { Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"stop_follow_ups":
+{ Args: { "p_lead": string,"p_reason": string }; Returns: undefined
+                           },
+"stop_messages":
+{ Args: { "p_lead": string }; Returns: undefined
                            },
 "use_detail":
 { Args: { "p_field": string,"p_message": string }; Returns: undefined
