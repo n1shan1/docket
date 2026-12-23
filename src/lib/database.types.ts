@@ -1,0 +1,320 @@
+
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
+
+export type Database = {
+  
+  "graphql_public": {
+          Tables: {
+            [_ in never]: never
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "graphql":
+{ Args: { "extensions"?: Json,"operationName"?: string,"query"?: string,"variables"?: Json }; Returns: Json
+                           }
+          }
+          Enums: {
+            [_ in never]: never
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        },"public": {
+          Tables: {
+            "activity": {
+                  Row: {
+                    "action": string,"actor": string,"business_id": string,"created_at": string,"detail": NonNullable<Json>,"id": number,"record_id": string,"record_type": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "action": string,"actor": string,"business_id": string,"created_at"?: string,"detail"?: NonNullable<Json>,"id"?: never,"record_id": string,"record_type": string
+                  }
+                  Update: {
+                    "action"?: string,"actor"?: string,"business_id"?: string,"created_at"?: string,"detail"?: NonNullable<Json>,"id"?: never,"record_id"?: string,"record_type"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "activity_business_id_fkey"
+      columns: ["business_id"]
+isOneToOne: false
+      referencedRelation: "business"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"business": {
+                  Row: {
+                    "created_at": string,"form_id": string,"id": string,"name": string,"owner_id": string,"phone": string,"services": (string)[],"time_zone": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"form_id"?: string,"id"?: string,"name": string,"owner_id": string,"phone": string,"services": (string)[],"time_zone": string
+                  }
+                  Update: {
+                    "created_at"?: string,"form_id"?: string,"id"?: string,"name"?: string,"owner_id"?: string,"phone"?: string,"services"?: (string)[],"time_zone"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"customer": {
+                  Row: {
+                    "address": string | null,"business_id": string,"created_at": string,"email": string | null,"email_consent": boolean,"id": string,"name": string,"phone": string,"whatsapp_consent": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "address"?: string | null,"business_id": string,"created_at"?: string,"email"?: string | null,"email_consent"?: boolean,"id"?: string,"name": string,"phone": string,"whatsapp_consent"?: boolean
+                  }
+                  Update: {
+                    "address"?: string | null,"business_id"?: string,"created_at"?: string,"email"?: string | null,"email_consent"?: boolean,"id"?: string,"name"?: string,"phone"?: string,"whatsapp_consent"?: boolean
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "customer_business_id_fkey"
+      columns: ["business_id"]
+isOneToOne: false
+      referencedRelation: "business"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"lead": {
+                  Row: {
+                    "assigned_to": string | null,"business_id": string,"created_at": string,"customer_id": string,"enquiries": number,"first_reply_at": string | null,"id": string,"last_enquiry_at": string,"next_action": string | null,"next_action_on": string | null,"service": string,"source": string,"status": string,"urgency": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "assigned_to"?: string | null,"business_id": string,"created_at"?: string,"customer_id": string,"enquiries"?: number,"first_reply_at"?: string | null,"id"?: string,"last_enquiry_at"?: string,"next_action"?: string | null,"next_action_on"?: string | null,"service": string,"source": string,"status"?: string,"urgency": string
+                  }
+                  Update: {
+                    "assigned_to"?: string | null,"business_id"?: string,"created_at"?: string,"customer_id"?: string,"enquiries"?: number,"first_reply_at"?: string | null,"id"?: string,"last_enquiry_at"?: string,"next_action"?: string | null,"next_action_on"?: string | null,"service"?: string,"source"?: string,"status"?: string,"urgency"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "lead_business_id_assigned_to_fkey"
+      columns: ["business_id","assigned_to"]
+isOneToOne: false
+      referencedRelation: "team_member"
+      referencedColumns: ["business_id","id"]
+    },{
+      foreignKeyName: "lead_business_id_customer_id_fkey"
+      columns: ["business_id","customer_id"]
+isOneToOne: false
+      referencedRelation: "customer"
+      referencedColumns: ["business_id","id"]
+    },{
+      foreignKeyName: "lead_business_id_fkey"
+      columns: ["business_id"]
+isOneToOne: false
+      referencedRelation: "business"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"message": {
+                  Row: {
+                    "body": string,"business_id": string,"channel": string,"delivery_status": string,"details": NonNullable<Json>,"direction": string,"id": string,"lead_id": string,"sent_at": string,"submission_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body"?: string,"business_id": string,"channel": string,"delivery_status"?: string,"details"?: NonNullable<Json>,"direction": string,"id"?: string,"lead_id": string,"sent_at"?: string,"submission_id"?: string | null
+                  }
+                  Update: {
+                    "body"?: string,"business_id"?: string,"channel"?: string,"delivery_status"?: string,"details"?: NonNullable<Json>,"direction"?: string,"id"?: string,"lead_id"?: string,"sent_at"?: string,"submission_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "message_business_id_fkey"
+      columns: ["business_id"]
+isOneToOne: false
+      referencedRelation: "business"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "message_lead_id_fkey"
+      columns: ["lead_id"]
+isOneToOne: false
+      referencedRelation: "lead"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"recent_use": {
+                  Row: {
+                    "client": string,"created_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "client": string,"created_at"?: string
+                  }
+                  Update: {
+                    "client"?: string,"created_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"team_member": {
+                  Row: {
+                    "business_id": string,"id": string,"name": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "business_id": string,"id"?: string,"name": string
+                  }
+                  Update: {
+                    "business_id"?: string,"id"?: string,"name"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "team_member_business_id_fkey"
+      columns: ["business_id"]
+isOneToOne: false
+      referencedRelation: "business"
+      referencedColumns: ["id"]
+    }
+                  ]
+                }
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "allow_use":
+{ Args: { "p_client": string,"p_limit": number }; Returns: boolean
+                           },
+"clear_old_demos":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"receive_enquiry":
+{ Args: { "p_address"?: string,"p_day_limit"?: number,"p_email"?: string,"p_email_consent"?: boolean,"p_form": string,"p_name": string,"p_note"?: string,"p_phone": string,"p_service": string,"p_source": string,"p_submission": string,"p_urgency": string,"p_whatsapp_consent"?: boolean }; Returns: {
+              "lead_id": string,"outcome": string
+            }[]
+                           },
+"start_demo":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"use_detail":
+{ Args: { "p_field": string,"p_message": string }; Returns: undefined
+                           }
+          }
+          Enums: {
+            [_ in never]: never
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        }
+}
+
+type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+  ? (DefaultSchema["Tables"] & DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never = never
+> = DefaultSchemaEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+  ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+  : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never = never
+> = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+  ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+  : never
+
+export const Constants = {
+  "graphql_public": {
+          Enums: {
+            
+          }
+        },"public": {
+          Enums: {
+            
+          }
+        }
+} as const

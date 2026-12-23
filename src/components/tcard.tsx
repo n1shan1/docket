@@ -1,0 +1,31 @@
+import Link from "next/link";
+import type { Card } from "@/lib/store";
+import { ago, formatDay, isOpen, STATUS, URGENCY } from "@/lib/words";
+
+export const TOP: Record<string, string> = { emergency: "bg-tomato", soon: "bg-marigold", flexible: "bg-sky" };
+
+export function TCard({ lead: l, today }: { lead: Card; today: string }) {
+  const overdue = l.next_action_on && l.next_action_on < today;
+  return (
+    <article className="relative">
+      <div className={`tcard-top flex items-baseline justify-between gap-3 ${TOP[l.urgency]}`}>
+        <h3 className="min-w-0 font-extrabold break-words">
+          <Link href={`/leads/${l.id}`} className="underline-offset-4 after:absolute after:inset-0 hover:underline">{l.customer.name}</Link>
+        </h3>
+        <span className="shrink-0 text-sm">{URGENCY[l.urgency]}</span>
+      </div>
+      <div className="tcard-body text-[0.9375rem] leading-snug">
+        <p className="font-semibold">{l.service}</p>
+        <p className="mt-0.5 text-muted">
+          {l.enquiries > 1 ? `Asked ${l.enquiries} times, last ${ago(l.last_enquiry_at)}` : `Asked ${ago(l.created_at)}`}
+        </p>
+        {isOpen(l.status) && (
+          <p className={`mt-2 border-t border-rule pt-2 ${!l.next_action || overdue ? "font-semibold text-alarm" : ""}`}>
+            {l.next_action ? `${l.next_action}, ${overdue ? "was due " : ""}${formatDay(l.next_action_on!, today)}` : "No next action"}
+          </p>
+        )}
+        <p className="mt-0.5 text-muted">{l.team_member?.name ?? "Nobody assigned"}{isOpen(l.status) ? "" : `, ${STATUS[l.status].toLowerCase()}`}</p>
+      </div>
+    </article>
+  );
+}
