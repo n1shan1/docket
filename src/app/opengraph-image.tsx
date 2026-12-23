@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
 
-export const alt = "Pegboard. Answer every enquiry while you're still on the roof.";
+export const alt = "Docket. Answer every enquiry while you're still on the roof.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -12,7 +12,7 @@ export default async function Image() {
     (
       <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", gap: 70, padding: 80, background: "#d3d9de", color: "#1b2024", fontFamily: "Overpass" }}>
         <div style={{ display: "flex", flexDirection: "column", flex: 1, gap: 28 }}>
-          <div style={{ fontSize: 44 }}>Pegboard</div>
+          <div style={{ fontSize: 44 }}>Docket</div>
           <div style={{ fontSize: 76, lineHeight: 1.08 }}>Answer every enquiry while you&apos;re still on the roof.</div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", width: 380, height: 430, padding: 26, background: "#bcc5cc", borderRadius: 8 }}>

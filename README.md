@@ -1,4 +1,4 @@
-# Pegboard
+# Docket
 
 A lead board for a service business. Every enquiry becomes one clear lead, gets a reply at once, and is followed up until a visit is booked. The customer books on a page with real free times, and no time can be booked twice.
 

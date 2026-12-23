@@ -61,7 +61,7 @@ export default async function Home() {
     <>
       <header className="bg-ink text-white">
         <div className={`${wrap} flex min-h-14 flex-wrap items-center justify-between gap-x-5 gap-y-1 py-2`}>
-          <p className="font-extrabold">Pegboard</p>
+          <p className="font-extrabold">Docket</p>
           <div className="flex w-full items-center justify-between gap-4 sm:w-auto sm:justify-end sm:gap-5">
             <nav aria-label="Page" className="flex gap-4 sm:gap-5">
               <a href="#follow-ups" className="link inline-flex min-h-11 items-center">Follow-ups</a>
