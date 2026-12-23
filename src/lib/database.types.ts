@@ -43,16 +43,48 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"business": {
+                },"appointment": {
                   Row: {
-                    "clock_ahead": string,"clock_ahead_seconds": number | null,"created_at": string,"form_id": string,"hours": NonNullable<Json>,"id": string,"name": string,"owner_id": string,"phone": string,"services": (string)[],"time_zone": string
+                    "business_id": string,"changes": number,"created_at": string,"ends_at": string,"id": string,"label": string | null,"lead_id": string | null,"starts_at": string,"status": string,"team_member_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "clock_ahead"?: string,"clock_ahead_seconds"?: never,"created_at"?: string,"form_id"?: string,"hours"?: NonNullable<Json>,"id"?: string,"name": string,"owner_id": string,"phone": string,"services": (string)[],"time_zone": string
+                    "business_id": string,"changes"?: number,"created_at"?: string,"ends_at": string,"id"?: string,"label"?: string | null,"lead_id"?: string | null,"starts_at": string,"status"?: string,"team_member_id": string
                   }
                   Update: {
-                    "clock_ahead"?: string,"clock_ahead_seconds"?: never,"created_at"?: string,"form_id"?: string,"hours"?: NonNullable<Json>,"id"?: string,"name"?: string,"owner_id"?: string,"phone"?: string,"services"?: (string)[],"time_zone"?: string
+                    "business_id"?: string,"changes"?: number,"created_at"?: string,"ends_at"?: string,"id"?: string,"label"?: string | null,"lead_id"?: string | null,"starts_at"?: string,"status"?: string,"team_member_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "appointment_business_id_fkey"
+      columns: ["business_id"]
+isOneToOne: false
+      referencedRelation: "business"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "appointment_lead_id_fkey"
+      columns: ["lead_id"]
+isOneToOne: false
+      referencedRelation: "lead"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "appointment_team_member_id_fkey"
+      columns: ["team_member_id"]
+isOneToOne: false
+      referencedRelation: "team_member"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"business": {
+                  Row: {
+                    "clock_ahead": string,"clock_ahead_seconds": number | null,"closed_on": (string)[],"created_at": string,"form_id": string,"hours": NonNullable<Json>,"id": string,"name": string,"owner_id": string,"phone": string,"services": (string)[],"time_zone": string,"visit_length": string,"visit_notice": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "clock_ahead"?: string,"clock_ahead_seconds"?: never,"closed_on"?: (string)[],"created_at"?: string,"form_id"?: string,"hours"?: NonNullable<Json>,"id"?: string,"name": string,"owner_id": string,"phone": string,"services": (string)[],"time_zone": string,"visit_length"?: string,"visit_notice"?: string
+                  }
+                  Update: {
+                    "clock_ahead"?: string,"clock_ahead_seconds"?: never,"closed_on"?: (string)[],"created_at"?: string,"form_id"?: string,"hours"?: NonNullable<Json>,"id"?: string,"name"?: string,"owner_id"?: string,"phone"?: string,"services"?: (string)[],"time_zone"?: string,"visit_length"?: string,"visit_notice"?: string
                   }
                   Relationships: [
                     
@@ -79,14 +111,14 @@ isOneToOne: false
                   ]
                 },"lead": {
                   Row: {
-                    "assigned_to": string | null,"business_id": string,"created_at": string,"customer_id": string,"enquiries": number,"first_reply_at": string | null,"follow_ups_stopped": string | null,"id": string,"last_enquiry_at": string,"needs_reply_since": string | null,"next_action": string | null,"next_action_on": string | null,"service": string,"source": string,"status": string,"urgency": string
+                    "assigned_to": string | null,"booking_token": string,"business_id": string,"created_at": string,"customer_id": string,"enquiries": number,"first_reply_at": string | null,"follow_ups_stopped": string | null,"id": string,"last_enquiry_at": string,"needs_reply_since": string | null,"next_action": string | null,"next_action_on": string | null,"service": string,"source": string,"status": string,"urgency": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "assigned_to"?: string | null,"business_id": string,"created_at"?: string,"customer_id": string,"enquiries"?: number,"first_reply_at"?: string | null,"follow_ups_stopped"?: string | null,"id"?: string,"last_enquiry_at"?: string,"needs_reply_since"?: string | null,"next_action"?: string | null,"next_action_on"?: string | null,"service": string,"source": string,"status"?: string,"urgency": string
+                    "assigned_to"?: string | null,"booking_token"?: string,"business_id": string,"created_at"?: string,"customer_id": string,"enquiries"?: number,"first_reply_at"?: string | null,"follow_ups_stopped"?: string | null,"id"?: string,"last_enquiry_at"?: string,"needs_reply_since"?: string | null,"next_action"?: string | null,"next_action_on"?: string | null,"service": string,"source": string,"status"?: string,"urgency": string
                   }
                   Update: {
-                    "assigned_to"?: string | null,"business_id"?: string,"created_at"?: string,"customer_id"?: string,"enquiries"?: number,"first_reply_at"?: string | null,"follow_ups_stopped"?: string | null,"id"?: string,"last_enquiry_at"?: string,"needs_reply_since"?: string | null,"next_action"?: string | null,"next_action_on"?: string | null,"service"?: string,"source"?: string,"status"?: string,"urgency"?: string
+                    "assigned_to"?: string | null,"booking_token"?: string,"business_id"?: string,"created_at"?: string,"customer_id"?: string,"enquiries"?: number,"first_reply_at"?: string | null,"follow_ups_stopped"?: string | null,"id"?: string,"last_enquiry_at"?: string,"needs_reply_since"?: string | null,"next_action"?: string | null,"next_action_on"?: string | null,"service"?: string,"source"?: string,"status"?: string,"urgency"?: string
                   }
                   Relationships: [
                     {
@@ -204,22 +236,33 @@ isOneToOne: false
             "allow_use":
 { Args: { "p_client": string,"p_limit": number }; Returns: boolean
                            },
+"book_visit":
+{ Args: { "p_actor": string,"p_from"?: string,"p_lead": string,"p_start": string }; Returns: string
+                           },
 "business_now":
 { Args: { "p_business": string }; Returns: string
+                           },
+"cancel_visit":
+{ Args: { "p_actor": string,"p_lead": string,"p_start": string }; Returns: string
                            },
 "channel_for":
 { Args: { "c": Omit<Database["public"]['Tables']["customer"]['Row'], Database["public"]['Tables']["customer"]['ComputedFields']> }; Returns: string
                            },
 "claim_due_messages":
 { Args: { "p_business"?: string,"p_limit"?: number }; Returns: {
-              "at": string,"attempt": number,"body": string,"business_id": string,"channel": string,"id": string,"lead_id": string,"recipient": string,"send_key": string,"step": string
+              "at": string,"attempt": number,"body": string,"business_id": string,"channel": string,"id": string,"lead_id": string,"link": string,"recipient": string,"send_key": string,"step": string,"time_zone": string
             }[]
                            },
 "clear_old_demos":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
 "finish_message":
-{ Args: { "p_external_id"?: string,"p_failure"?: string,"p_id": string,"p_sent": boolean }; Returns: undefined
+{ Args: { "p_body"?: string,"p_external_id"?: string,"p_failure"?: string,"p_id": string,"p_sent": boolean }; Returns: undefined
+                           },
+"free_times":
+{ Args: { "p_business": string,"p_days"?: number }; Returns: {
+              "free": (string)[],"starts_at": string
+            }[]
                            },
 "mark_answered":
 { Args: { "p_lead": string }; Returns: undefined
@@ -236,6 +279,7 @@ isOneToOne: false
 "own_lead":
 { Args: { "p_lead": string }; Returns: {
               "assigned_to": string | null,
+"booking_token": string,
 "business_id": string,
 "created_at": string,
 "customer_id": string,
@@ -258,6 +302,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"plan_visit_message":
+{ Args: { "p_lead": string }; Returns: undefined
+                           },
 "receive_enquiry":
 { Args: { "p_address"?: string,"p_day_limit"?: number,"p_email"?: string,"p_email_consent"?: boolean,"p_form": string,"p_name": string,"p_note"?: string,"p_phone": string,"p_service": string,"p_source": string,"p_submission": string,"p_urgency": string,"p_whatsapp_consent"?: boolean }; Returns: {
               "lead_id": string,"outcome": string
@@ -281,6 +328,9 @@ isOneToOne: false
 "seed_leads":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
+"seed_messages":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
 "skip_ahead":
 { Args: { "p_lead": string }; Returns: boolean
                            },
@@ -295,6 +345,9 @@ isOneToOne: false
                            },
 "use_detail":
 { Args: { "p_field": string,"p_message": string }; Returns: undefined
+                           },
+"usual_closed_days":
+{ Args: Record<PropertyKey, never>; Returns: (string)[]
                            }
           }
           Enums: {

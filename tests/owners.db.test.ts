@@ -3,7 +3,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import { admin, cleanUp, client, everything, owner, send } from "./helpers";
 
 afterAll(cleanUp);
-const TABLES = ["business", "team_member", "customer", "lead", "message", "activity", "simulated_delivery"] as const;
+const TABLES = ["business", "team_member", "customer", "lead", "message", "activity", "simulated_delivery", "appointment"] as const;
 
 describe("access", () => {
   it("shows an owner their own business and nobody else's", async () => {
@@ -36,6 +36,7 @@ describe("access", () => {
     expect((await db.from("customer").update({ phone: "+16145550199" }).eq("id", customer.id)).error?.code).toBe("42501");
     expect((await db.from("activity").insert({ business_id: business.id, record_type: "lead", record_id: lead.id, action: "x", actor: "owner", created_at: new Date().toISOString() })).error?.code).toBe("42501");
     expect((await db.from("lead").update({ needs_reply_since: null }).eq("id", lead.id)).error?.code).toBe("42501");
+    for (const call of [db.rpc("book_visit", { p_lead: lead.id, p_start: "2027-06-08T12:00:00Z", p_actor: "owner" }), db.rpc("cancel_visit", { p_lead: lead.id, p_start: "2027-06-08T12:00:00Z", p_actor: "owner" }), db.rpc("free_times", { p_business: business.id })]) expect((await call).error?.code).toBe("42501");
     expect((await db.rpc("claim_due_messages")).error?.code).toBe("42501");
     expect((await db.rpc("receive_reply", { p_business: business.id, p_channel: "whatsapp", p_from: "+16145550181", p_body: "x", p_external_id: "x" })).error?.code).toBe("42501");
     expect((await db.rpc("receive_enquiry", { p_form: business.form_id, p_submission: randomUUID(), p_source: "website_form", p_name: "x", p_phone: "+16145550199", p_service: "x", p_urgency: "soon" })).error?.code).toBe("42501");

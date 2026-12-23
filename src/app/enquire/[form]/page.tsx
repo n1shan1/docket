@@ -21,7 +21,7 @@ export default async function EnquirePage({ params }: PageProps<"/enquire/[form]
       {demo && <Link href="/pipeline" className="link inline-flex min-h-11 items-center">Lead board</Link>}
       <p className="font-semibold">{business.name}</p>
       <h1 className="text-4xl font-extrabold">Tell us about your roof</h1>
-      <p className="mt-2 mb-6 text-lg">Or call <a href={`tel:${business.phone}`} className="link font-semibold">{phone}</a>.</p>
+      <p className="mt-2 mb-6 text-lg">Or call <a href={`tel:${business.phone}`} className="link font-semibold whitespace-nowrap">{phone}</a>.</p>
       <EnquiryForm form={form} services={business.services} phone={phone} demo={demo} />
     </main>
   );

@@ -28,6 +28,7 @@ async function change(lead: string, values: { status?: Status; assigned_to?: str
   const { data, error } = await (await session()).from("lead").update(values).eq("id", id.parse(lead)).select("id");
   if (error?.code === "23505") return "This customer already has another open lead. Close that one first.";
   if (error?.code === "23514") return "This lead is closed. Reopen it first.";
+  if (error?.message === "visit_booked") return "Cancel the visit first, so that the customer knows.";
   if (error || !data.length) {
     if (error) console.error("Couldn't change a lead", error);
     return FAILED;

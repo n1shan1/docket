@@ -66,7 +66,7 @@ export default async function PipelinePage({ searchParams }: PageProps<"/pipelin
                 return (
                   <section key={status} aria-labelledby={status} className="rounded bg-slot p-3 xl:min-h-[60svh]">
                     <h2 id={status} className="flex justify-between px-1 pt-1 text-lg font-extrabold">{STATUS[status]} <span className="font-semibold">{leads.length}</span></h2>
-                    {leads.length ? <ul className="mt-3 grid gap-4">{leads.map((l) => <li key={l.id}><TCard lead={l} today={today} now={now} /></li>)}</ul>
+                    {leads.length ? <ul className="mt-3 grid gap-4">{leads.map((l) => <li key={l.id}><TCard lead={l} today={today} now={now} timeZone={business.time_zone} /></li>)}</ul>
                       : <p className="mt-3 rounded border-[1.5px] border-dashed border-edge p-3 text-[0.9375rem]">{current ? "None here." : EMPTY[status]}</p>}
                   </section>
                 );
@@ -75,7 +75,7 @@ export default async function PipelinePage({ searchParams }: PageProps<"/pipelin
             {shown.some((l) => !isOpen(l.status)) && (
               <section aria-labelledby="wrote-again" className="mt-4 rounded bg-slot p-3">
                 <h2 id="wrote-again" className="px-1 pt-1 text-lg font-extrabold">Closed, but the customer wrote again</h2>
-                <ul className="mt-3 grid gap-4 md:grid-cols-2 xl:grid-cols-4">{shown.filter((l) => !isOpen(l.status)).map((l) => <li key={l.id}><TCard lead={l} today={today} now={now} /></li>)}</ul>
+                <ul className="mt-3 grid gap-4 md:grid-cols-2 xl:grid-cols-4">{shown.filter((l) => !isOpen(l.status)).map((l) => <li key={l.id}><TCard lead={l} today={today} now={now} timeZone={business.time_zone} /></li>)}</ul>
               </section>
             )}
           </>

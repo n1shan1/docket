@@ -8,7 +8,11 @@ export const URGENCY: Record<string, string> = { emergency: "Emergency", soon: "
 export const SOURCE: Record<string, string> = { website_form: "website form", ai_receptionist: "AI receptionist" };
 
 export const CHANNEL: Record<string, string> = { whatsapp: "WhatsApp", email: "email" };
-export const STEP: Record<string, string> = { instant: "First reply", follow_up_1: "First follow-up", follow_up_2: "Second follow-up", follow_up_3: "Last follow-up", ack: "Answer to the new enquiry" };
+export const STEP: Record<string, string> = { instant: "First reply", follow_up_1: "First follow-up", follow_up_2: "Second follow-up", follow_up_3: "Last follow-up", ack: "Answer to the new enquiry", visit: "News about the visit" };
+/** Stands in a message for the address of the customer's booking page. */
+export const BOOKING_LINK = "[booking link]";
+/** Automatic messages that aren't follow-ups. They still matter after follow-ups have stopped. */
+export const isFollowUp = (step: string | null) => step !== "ack" && step !== "visit";
 export const STOPPED: Record<string, string> = {
   replied: "the customer replied", asked_again: "the customer asked again", booked: "a visit is booked", closed: "the lead is closed",
   opted_out: "the customer asked for no messages", owner: "you stopped them", no_consent: "the customer hasn’t agreed to messages",
@@ -24,6 +28,13 @@ export function ago(time: string, now: Date): string {
 
 export const formatTime = (time: string, timeZone: string) =>
   new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone }).format(new Date(time));
+
+const part = (options: Intl.DateTimeFormatOptions) => (time: string, timeZone: string) => new Intl.DateTimeFormat("en-US", { ...options, timeZone }).format(new Date(time));
+/** Thu, Dec 24 */
+export const formatDate = part({ weekday: "short", month: "short", day: "numeric" });
+/** 9:30 AM */
+export const formatClock = part({ hour: "numeric", minute: "2-digit" });
+export const formatVisit = (time: string, timeZone: string) => `${formatDate(time, timeZone)} at ${formatClock(time, timeZone)}`;
 
 /** Today's date where the business is, as 2026-12-23. */
 export const todayIn = (timeZone: string, now = new Date()) => new Intl.DateTimeFormat("en-CA", { timeZone, dateStyle: "short" }).format(now);

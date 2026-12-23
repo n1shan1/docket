@@ -5,7 +5,7 @@ export function checkSettings(env: Record<string, string | undefined>) {
   if (env.SUPABASE_PUBLISHABLE_KEY && (env.SUPABASE_PUBLISHABLE_KEY === env.SUPABASE_SECRET_KEY || /^sb_secret_/.test(env.SUPABASE_PUBLISHABLE_KEY))) {
     problems.push("SUPABASE_PUBLISHABLE_KEY holds a secret key, which would skip all access rules.");
   }
-  for (const name of ["DEMO_START_LIMIT", "ENQUIRY_LIMIT", "ENQUIRIES_PER_DAY"]) {
+  for (const name of ["DEMO_START_LIMIT", "ENQUIRY_LIMIT", "ENQUIRIES_PER_DAY", "VISIT_CHANGES_LIMIT"]) {
     if (env[name] && !(Number(env[name]) >= 0)) problems.push(`${name} must be a number, 0 or more.`);
   }
   if (env.RECEPTIONIST_KEY && env.RECEPTIONIST_KEY.length < 24) problems.push("RECEPTIONIST_KEY is too short. Use at least 24 random characters.");

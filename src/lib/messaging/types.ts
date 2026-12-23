@@ -8,7 +8,10 @@ export interface Outgoing {
   to: string;
   /** Which fixed text this is. WhatsApp sends approved templates by name. */
   step: string;
+  /** Holds BOOKING_LINK where the link belongs. A real sender puts the site's address and "link" there, or uses a button. */
   body: string;
+  /** The path of the customer's booking page. */
+  link: string;
   /** 1 for the first try. */
   attempt: number;
   /** The business's time, which a demo can move forward. */

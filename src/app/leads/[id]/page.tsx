@@ -11,7 +11,7 @@ import { history } from "@/lib/history";
 import { formatPhone } from "@/lib/phone";
 import { businessNow, myBusiness } from "@/lib/session";
 import { getLead } from "@/lib/store";
-import { ago, formatDay, formatTime, isOpen, STATUS, todayIn, URGENCY } from "@/lib/words";
+import { ago, formatDay, formatTime, formatVisit, isOpen, STATUS, todayIn, URGENCY } from "@/lib/words";
 
 export const metadata: Metadata = { title: "Lead", robots: { index: false } };
 
@@ -24,6 +24,8 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
   const now = businessNow(business);
   const today = todayIn(business.time_zone, now);
   const tomorrow = new Date(Date.parse(today) + 86_400_000).toISOString().slice(0, 10);
+  const visit = lead.visit;
+  const ahead = visit && new Date(visit.starts_at) > now;
   const overdue = lead.next_action_on && lead.next_action_on < today;
   const channels = [c.whatsapp_consent && "WhatsApp", c.email_consent && "email"].filter(Boolean).join(" and ");
   return (
@@ -54,11 +56,18 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
                   when={lead.next_action_on ? `${overdue ? "Overdue. Was due" : "Due"} ${formatDay(lead.next_action_on, today)}.` : ""} />
               </section>
             )}
+            {(isOpen(lead.status) || visit) && (
+              <section aria-labelledby="visit" className="sheet p-4 sm:p-6">
+                <h2 id="visit" className="mb-2 text-xl font-extrabold">Visit</h2>
+                {visit ? <><p className="text-lg font-semibold">{formatVisit(visit.starts_at, business.time_zone)}</p><p>{visit.team_member.name} {ahead ? "is going." : "went."}</p></> : <p>No time is booked.</p>}
+                {isOpen(lead.status) && <Link href={`/visit/${lead.booking_token}?by=owner`} className="button quiet mt-3">{ahead ? "Change or cancel the visit" : visit ? "Book another visit" : "Book a visit for the customer"}</Link>}
+              </section>
+            )}
             <AutoMessages lead={lead} timeZone={business.time_zone} />
             <section aria-labelledby="history" className="sheet p-4 sm:p-6">
               <h2 id="history" className="text-xl font-extrabold">History</h2>
               <ol className="mt-2 divide-y divide-rule">
-                {history(lead, today).map((e) => (
+                {history(lead, today, business.time_zone).map((e) => (
                   <li key={e.id} className="py-3">
                     <p className="font-semibold break-words">{e.title}</p>
                     {e.body && <blockquote className="mt-1 max-w-[65ch] break-words whitespace-pre-line">&ldquo;{e.body}&rdquo;</blockquote>}

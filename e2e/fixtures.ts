@@ -2,7 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 import { expect, test as base, type Page } from "@playwright/test";
 
 process.loadEnvFile(".env.local"); // Lets the tests delete the demos they start.
-const admin = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, { auth: { persistSession: false } });
+export const admin = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, { auth: { persistSession: false } });
 
 /** A fresh demo board. Fails on any browser error, and deletes the demo afterwards. */
 export const test = base.extend<{ board: Page; form: string }>({

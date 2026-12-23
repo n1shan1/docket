@@ -146,7 +146,9 @@ for (const width of [360, 768, 1440]) {
   test(`every page fits a ${width}px screen`, async ({ board: page, form }) => {
     await page.setViewportSize({ width, height: 800 });
     const lead = await page.getByRole("link", { name: "Priscilla Yoon" }).getAttribute("href");
-    for (const path of ["/", "/pipeline", "/pipeline?show=closed", lead!, `/enquire/${form}`]) {
+    await page.goto(lead!);
+    const visit = await page.getByRole("link", { name: "Book a visit for the customer" }).getAttribute("href");
+    for (const path of [visit!, "/", "/pipeline", "/pipeline?show=closed", lead!, `/enquire/${form}`]) {
       await page.goto(path);
       expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(width);
     }

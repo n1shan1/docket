@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { hasFailed, type Card } from "@/lib/store";
-import { ago, formatDay, isOpen, STATUS, URGENCY } from "@/lib/words";
+import { ago, formatClock, formatDay, isOpen, STATUS, todayIn, URGENCY } from "@/lib/words";
 
 export const TOP: Record<string, string> = { emergency: "bg-tomato", soon: "bg-marigold", flexible: "bg-sky" };
 
-export function TCard({ lead: l, today, now }: { lead: Card; today: string; now: Date }) {
+export function TCard({ lead: l, today, now, timeZone }: { lead: Card; today: string; now: Date; timeZone: string }) {
   const overdue = l.next_action_on && l.next_action_on < today;
+  const visit = l.appointment.find((a) => l.next_action_on === todayIn(timeZone, new Date(a.starts_at)));
   return (
     <article className="relative">
       <div className={`tcard-top flex items-baseline justify-between gap-3 ${TOP[l.urgency]}`}>
@@ -23,7 +24,7 @@ export function TCard({ lead: l, today, now }: { lead: Card; today: string; now:
         {isOpen(l.status) && hasFailed(l) && <p className="mt-2 border-t border-rule pt-2 font-semibold text-alarm">Message failed</p>}
         {isOpen(l.status) && (
           <p className={`mt-2 border-t border-rule pt-2 ${!l.next_action || overdue ? "font-semibold text-alarm" : ""}`}>
-            {l.next_action ? `${l.next_action}, ${overdue ? "was due " : ""}${formatDay(l.next_action_on!, today)}` : "No next action"}
+            {l.next_action ? `${l.next_action}, ${overdue ? "was due " : ""}${formatDay(l.next_action_on!, today)}${visit ? ` at ${formatClock(visit.starts_at, timeZone)}` : ""}` : "No next action"}
           </p>
         )}
         <p className="mt-0.5 text-muted">{l.team_member?.name ?? "Nobody assigned"}{isOpen(l.status) ? "" : `, ${STATUS[l.status].toLowerCase()}`}</p>

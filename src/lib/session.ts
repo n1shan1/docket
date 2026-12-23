@@ -36,7 +36,7 @@ export const session = cache(async () => {
 
 export type Business = NonNullable<Awaited<ReturnType<typeof myBusiness>>>;
 /** The business's time. Only a demo's clock can be ahead. */
-export const businessNow = (b: Business) => new Date(Date.now() + (b.clock_ahead_seconds ?? 0) * 1000);
+export const businessNow = (b: Pick<Business, "clock_ahead_seconds">) => new Date(Date.now() + (b.clock_ahead_seconds ?? 0) * 1000);
 
 /** The visitor's business, or nothing if they haven't started a demo. */
 export const myBusiness = cache(async () => {
