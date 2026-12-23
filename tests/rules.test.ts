@@ -32,5 +32,6 @@ it("refuses to start with missing or unsafe settings", () => {
   const env = { SUPABASE_URL: "x", SUPABASE_SECRET_KEY: "sb_secret_x", SUPABASE_PUBLISHABLE_KEY: "sb_publishable_x", CLIENT_IP_HEADER: "x-real-ip" };
   expect(checkSettings(env)).toEqual({ problems: [], warnings: [] });
   expect(checkSettings({}).problems).toHaveLength(3);
-  for (const bad of [{ SUPABASE_PUBLISHABLE_KEY: "sb_secret_y" }, { RECEPTIONIST_KEY: "short" }, { ENQUIRY_LIMIT: "ten" }, { MESSAGE_TIMER: "off" }]) expect(checkSettings({ ...env, ...bad }).problems).toHaveLength(1);
+  for (const bad of [{ SUPABASE_PUBLISHABLE_KEY: "sb_secret_y" }, { RECEPTIONIST_KEY: "short" }, { ENQUIRY_LIMIT: "ten" }, { MESSAGE_TIMER: "off" }, { VERCEL: "1" }, { CONTACT_URL: "me@example.com" }]) expect(checkSettings({ ...env, ...bad }).problems).toHaveLength(1);
+  expect(checkSettings({ ...env, VERCEL: "1", CRON_KEY: "x".repeat(24), CLIENT_IP_HEADER: "", CONTACT_URL: "https://example.com", NODE_ENV: "production" })).toEqual({ problems: [], warnings: [] });
 });

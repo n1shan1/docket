@@ -103,7 +103,7 @@ test("strangers can use the form but not see the leads", async ({ board: page, f
   expect((await stranger.goto(page.url()))!.status()).toBe(404);
   await expect(stranger.getByText("Hector")).toHaveCount(0);
   await stranger.goto("/pipeline");
-  await expect(stranger.getByRole("button", { name: "Try the demo" })).toBeVisible();
+  await expect(stranger.getByRole("button", { name: "Try the demo" }).first()).toBeVisible();
   await stranger.goto(`/enquire/${form}`);
   await expect(stranger.getByRole("button", { name: "Fill in an example" })).toHaveCount(0);
   await expect(stranger.getByRole("button", { name: "Send enquiry" })).toBeVisible();

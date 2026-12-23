@@ -1,3 +1,8 @@
+import { isContact } from "./contact";
+
+/** Vercel stops the server between requests, so a timer there would miss messages. */
+export const timerRuns = (env: Record<string, string | undefined>) => env.MESSAGE_TIMER !== "off" && !env.VERCEL;
+
 /** Problems make every page fail. Warnings are for settings that may be intended. */
 export function checkSettings(env: Record<string, string | undefined>) {
   const problems = ["SUPABASE_URL", "SUPABASE_SECRET_KEY", "SUPABASE_PUBLISHABLE_KEY"].filter((name) => !env[name]).map((name) => `${name} is empty.`);
@@ -10,7 +15,8 @@ export function checkSettings(env: Record<string, string | undefined>) {
   }
   if (env.RECEPTIONIST_KEY && env.RECEPTIONIST_KEY.length < 24) problems.push("RECEPTIONIST_KEY is too short. Use at least 24 random characters.");
   if (env.CRON_KEY && env.CRON_KEY.length < 24) problems.push("CRON_KEY is too short. Use at least 24 random characters.");
-  if (env.MESSAGE_TIMER === "off" && !env.CRON_KEY) problems.push("MESSAGE_TIMER is off and CRON_KEY is empty, so follow-ups would never be sent.");
-  if (env.NODE_ENV === "production" && !env.CLIENT_IP_HEADER) warnings.push("CLIENT_IP_HEADER is empty, so x-forwarded-for is used. Check that your host sets it, or every visitor shares the same limits.");
+  if (!timerRuns(env) && !env.CRON_KEY) problems.push("CRON_KEY is empty, and this server can't run its own timer, so follow-ups would never be sent.");
+  if (env.CONTACT_URL && !isContact(env.CONTACT_URL)) problems.push("CONTACT_URL must start with https:// or mailto:.");
+  if (env.NODE_ENV === "production" && !env.VERCEL && !env.CLIENT_IP_HEADER) warnings.push("CLIENT_IP_HEADER is empty, so x-forwarded-for is used. Check that your host sets it, or every visitor shares the same limits.");
   return { problems, warnings };
 }

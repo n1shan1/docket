@@ -11,7 +11,7 @@ export const test = base.extend<{ board: Page; form: string }>({
     page.on("console", (m) => { if (["error", "warning"].includes(m.type()) && !/status of 4\d\d|ERR_FAILED/.test(m.text())) problems.push(m.text()); });
     page.on("pageerror", (e) => problems.push(e.message));
     await page.goto("/");
-    await page.getByRole("button", { name: "Try the demo" }).click();
+    await page.getByRole("button", { name: "Try the demo" }).first().click();
     await page.waitForURL("**/demo");
     await page.goto("/pipeline");
     await expect(page.getByRole("heading", { name: "Lead board" })).toBeVisible();

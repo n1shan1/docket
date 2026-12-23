@@ -28,7 +28,9 @@ The main story takes about a minute, on one screen.
 2. On the phone, choose **Fill in an example** and **Send enquiry**. The reply arrives at once with free times, and a card appears under New.
 3. Choose **open booking page** in the message, then a time, then **Book this time**. The card moves to Booked, and the follow-ups stop.
 
-Then try the rest. **Start over** gives you a fresh board at any point.
+The landing page explains the app to a visitor and has the follow-up rules to play with. Portfolio files are in `docs`: a [case study](docs/case-study.md), a 60-second recording and screenshots. `npm run assets` makes the recording and screenshots again from the running app.
+
+Then try the rest of the demo. **Start over** gives you a fresh board at any point.
 
 - **Follow-ups:** before booking, choose **Skip ahead to then**. The demo's clock moves, and the next follow-up arrives. Reply as the customer, and the rest stop.
 - **A failed message:** choose **See it and try again** after booking, then **Try again** on Andre Whitlock's lead.
@@ -49,6 +51,8 @@ Then try the rest. **Start over** gives you a fresh board at any point.
 The phone number decides who a customer is. `(614) 555-0190` and `+1 614.555.0190` are the same.
 
 ## Rules for automatic messages
+
+![Up to four messages after an enquiry: at once, after 1 hour, 1 day and 3 days. Each follow-up is checked again before it is sent. Replies, bookings, STOP, a quote or a closed lead stop them.](docs/follow-up-rules.svg)
 
 | Message | When |
 |---|---|
@@ -96,7 +100,34 @@ Follow-ups stop when the customer replies, asks again or opts out, when a visit 
 - **The form's answer is always the same.** It never shows whether a phone number already belongs to a customer.
 - **History is written by the database** whenever a status, person or next action changes, so no screen can forget it.
 - **Spam:** a hidden field, 10 enquiries an hour from one address and 200 a day for one business. Visitors who are refused see the phone number to call.
-- **Hosting** isn't chosen. It needs a Node server and Supabase with `pg_cron`. `CLIENT_IP_HEADER` must match the host, or the limits won't work.
+- **Hosting** is Vercel and Supabase. Any host that runs Node also works. There, set `CLIENT_IP_HEADER` to match the host, or the limits won't work.
+
+## Put it on Vercel
+
+It hasn't been deployed yet. The production build was tested on a laptop with the settings Vercel uses.
+
+1. **Create a Supabase project** and add the tables. Read the list of changes before you accept:
+
+   ```bash
+   npx supabase login
+   npx supabase link
+   npx supabase db push
+   ```
+2. **Change two settings in the Supabase dashboard**, under Authentication. Turn on anonymous sign-ins. Raise their hourly limit to about 300, because all visitors reach Supabase from your server's address. Don't use `supabase config push`: this project's file has local addresses in it.
+3. **Choose a `CRON_KEY`**, for example with `openssl rand -hex 24`. Vercel stops the server between requests, so the app's own timer is off there.
+4. **Import the repository in Vercel.** Keep the default build settings. Choose a function region close to your Supabase project. Add the environment variables for **Production** only, so preview copies can't reach the live database:
+
+   | Name | Value |
+   |---|---|
+   | `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` | From the Supabase dashboard |
+   | `CRON_KEY` | From step 3 |
+   | `CONTACT_URL` | Optional. Where the landing page's contact button goes |
+5. **Deploy**, then open `/api/health`. It should return `{"ok":true}`. If a value is missing, every page returns an error and the log names it.
+6. **Start the follow-ups.** Put your address and `CRON_KEY` in a copy of `supabase/schedule.sql` and run it in the Supabase SQL editor. It calls the site every minute. Don't commit the copy. Vercel's own scheduler would also work, but [its free plan runs jobs only once a day](https://vercel.com/docs/cron-jobs/usage-and-pricing).
+
+`CLIENT_IP_HEADER` can stay empty: [Vercel overwrites `x-forwarded-for`](https://vercel.com/docs/headers/request-headers), so visitors can't fake their address. If you put another proxy in front of Vercel, every visitor shares that proxy's limits. Check that your [Vercel plan](https://vercel.com/docs/limits/fair-use-guidelines) allows your use, because the free one is meant for personal projects.
+
+**If something goes wrong,** choose an earlier deployment in Vercel and promote it. Database changes only go forward, so back up before each new one.
 
 ## Sending enquiries from elsewhere
 

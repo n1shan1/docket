@@ -11,6 +11,7 @@ describe("the schedule", () => {
   it.each([
     ["on a weekday", "2027-06-07 10:00", ["instant Mon 7 10:00", "follow_up_1 Mon 7 11:00", "follow_up_2 Tue 8 10:00", "follow_up_3 Thu 10 10:00"]],
     ["in the middle of the night: only the first reply is sent then", "2027-06-08 02:30", ["instant Tue 8 02:30", "follow_up_1 Tue 8 08:00", "follow_up_2 Wed 9 08:00", "follow_up_3 Fri 11 08:00"]],
+    ["on a Tuesday evening, as shown on the landing page", "2027-06-08 20:40", ["instant Tue 8 20:40", "follow_up_1 Wed 9 08:00", "follow_up_2 Thu 10 08:00", "follow_up_3 Sat 12 09:00"]],
     ["on Friday evening: Saturday opens at nine and Sunday is closed", "2027-06-11 18:00", ["instant Fri 11 18:00", "follow_up_1 Sat 12 09:00", "follow_up_2 Mon 14 08:00", "follow_up_3 Tue 15 08:00"]],
     ["on Saturday afternoon: never two follow-ups on one day", "2027-06-12 14:00", ["instant Sat 12 14:00", "follow_up_1 Mon 14 08:00", "follow_up_2 Tue 15 08:00", "follow_up_3 Wed 16 08:00"]],
     ["just before the clocks go forward", "2027-03-13 12:30", ["instant Sat 13 12:30", "follow_up_1 Mon 15 08:00", "follow_up_2 Tue 16 08:00", "follow_up_3 Wed 17 08:00"]],
