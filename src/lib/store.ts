@@ -33,6 +33,12 @@ export async function countClosed() {
   return count ?? 0;
 }
 
+/** The lead of the visitor's own latest enquiry. The invented ones all came in before the demo began. */
+export async function storyLead(demoBegan: string) {
+  const { data } = await (await session()).from("lead").select("id").gt("last_enquiry_at", demoBegan).order("last_enquiry_at", { ascending: false }).limit(1).maybeSingle().throwOnError();
+  return data && getLead(data.id);
+}
+
 export async function getLead(id: string) {
   if (!/^[0-9a-f-]{36}$/.test(id)) return null;
   const db = await session();

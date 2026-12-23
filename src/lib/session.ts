@@ -41,6 +41,6 @@ export const businessNow = (b: Pick<Business, "clock_ahead_seconds">) => new Dat
 /** The visitor's business, or nothing if they haven't started a demo. */
 export const myBusiness = cache(async () => {
   if (!(await cookies()).getAll().some((c) => c.name.includes("auth-token"))) return null;
-  const { data } = await (await session()).from("business").select("id, form_id, name, phone, time_zone, clock_ahead_seconds").maybeSingle().throwOnError();
+  const { data } = await (await session()).from("business").select("id, form_id, name, phone, time_zone, services, created_at, clock_ahead_seconds").maybeSingle().throwOnError();
   return data;
 });

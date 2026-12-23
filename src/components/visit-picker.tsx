@@ -4,9 +4,8 @@ import { useState, useTransition } from "react";
 import { bookVisit, cancelVisit } from "@/lib/visit-actions";
 
 type Day = { day: string; label: string; times: { startsAt: string; label: string }[] };
-const DAYS_SHOWN = 5;
 
-export function VisitPicker({ token, asOwner, zone, current, days, none }: { token: string; asOwner: boolean; zone: string; current: { startsAt: string; label: string; who: string } | null; days: Day[]; none: string }) {
+export function VisitPicker({ token, asOwner, zone, current, days, none, daysShown = 5 }: { daysShown?: number; token: string; asOwner: boolean; zone: string; current: { startsAt: string; label: string; who: string } | null; days: Day[]; none: string }) {
   const [pending, start] = useTransition();
   const [mode, setMode] = useState<"view" | "change" | "cancel">("view");
   const [chosen, setChosen] = useState("");
@@ -28,11 +27,12 @@ export function VisitPicker({ token, asOwner, zone, current, days, none }: { tok
     setChosen("");
   });
 
+  // Laid out by its own width, because the demo shows it inside a phone.
   return (
-    <div>
+    <div className="@container">
       <p role="status" className={done ? "mb-4 font-semibold" : "sr-only"}>{done}</p>
       {current && (
-        <section aria-label="Booked visit" className="sheet mb-6 p-5 sm:p-6">
+        <section aria-label="Booked visit" className="sheet mb-6 p-5 @md:p-6">
           <p className="text-2xl font-extrabold">{current.label}</p>
           <p>{current.who} {asOwner ? "is going." : "will come."}</p>
           {mode === "cancel" ? (
@@ -58,9 +58,9 @@ export function VisitPicker({ token, asOwner, zone, current, days, none }: { tok
           <h2 id="times" className="text-xl font-extrabold">{current ? "Choose a new time" : "Free times"}</h2>
           <p className="text-muted">Shown in {zone}.</p>
           <ol className="mt-3 grid gap-3">
-            {(all ? days : days.slice(0, DAYS_SHOWN)).map((d) => (
-              <li key={d.day} className="grid gap-x-4 gap-y-2 rounded bg-slot p-3 sm:grid-cols-[8.5rem_1fr]">
-                <h3 id={d.day} className="font-extrabold sm:pt-2.5">{d.label}</h3>
+            {(all ? days : days.slice(0, daysShown)).map((d) => (
+              <li key={d.day} className="grid gap-x-4 gap-y-2 rounded bg-slot p-3 @md:grid-cols-[8.5rem_1fr]">
+                <h3 id={d.day} className="font-extrabold @md:pt-2.5">{d.label}</h3>
                 <div role="group" aria-labelledby={d.day} className="grid grid-cols-[repeat(auto-fill,minmax(6.5rem,1fr))] gap-2">
                   {d.times.map((t) => (
                     <button key={t.startsAt} type="button" aria-pressed={t.startsAt === chosen} className={`button px-2! ${t.startsAt === chosen ? "" : "bg-white! text-ink! hover:bg-rule!"}`} onClick={() => { setChosen(t.startsAt); setError(""); }}>{t.label}</button>
@@ -69,7 +69,7 @@ export function VisitPicker({ token, asOwner, zone, current, days, none }: { tok
               </li>
             ))}
           </ol>
-          {!all && days.length > DAYS_SHOWN && <button type="button" className="button quiet mt-3" onClick={() => setAll(true)}>Show later days</button>}
+          {!all && days.length > daysShown && <button type="button" className="button quiet mt-3" onClick={() => setAll(true)}>Show later days</button>}
           {(choice || error) && (
             <div className="sticky bottom-0 mt-4 rounded-t bg-white p-4 shadow-[0_-2px_0_var(--color-edge)]">
               {choice && (

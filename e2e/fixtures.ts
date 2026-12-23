@@ -12,6 +12,8 @@ export const test = base.extend<{ board: Page; form: string }>({
     page.on("pageerror", (e) => problems.push(e.message));
     await page.goto("/");
     await page.getByRole("button", { name: "Try the demo" }).click();
+    await page.waitForURL("**/demo");
+    await page.goto("/pipeline");
     await expect(page.getByRole("heading", { name: "Lead board" })).toBeVisible();
     await run(page);
     const cookies = (await page.context().cookies()).filter((c) => c.name.includes("auth-token")).sort((a, b) => a.name.localeCompare(b.name));

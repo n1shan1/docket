@@ -148,7 +148,7 @@ for (const width of [360, 768, 1440]) {
     const lead = await page.getByRole("link", { name: "Priscilla Yoon" }).getAttribute("href");
     await page.goto(lead!);
     const visit = await page.getByRole("link", { name: "Book a visit for the customer" }).getAttribute("href");
-    for (const path of [visit!, "/", "/pipeline", "/pipeline?show=closed", lead!, `/enquire/${form}`]) {
+    for (const path of [visit!, "/", "/demo", "/pipeline", "/pipeline?show=closed", lead!, `/enquire/${form}`]) {
       await page.goto(path);
       expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(width);
     }

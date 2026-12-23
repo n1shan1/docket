@@ -4,7 +4,7 @@ A lead board for a service business. Every enquiry becomes one clear lead, gets 
 
 This is a concept project. Harrow & Pike Roofing, its team and its customers are invented. Nothing is sent to anyone.
 
-**Status:** steps 1 to 3 of 4: the lead inbox, automatic messages and booking. Next: a split-screen demo. Messages go to a simulated phone, and the calendar is the app's own. Real WhatsApp, email and Cal.com are not connected.
+**Status:** all four steps are built: the lead inbox, automatic messages, booking and a split-screen demo. It isn't deployed. Messages go to a simulated phone, and the calendar is the app's own. Real WhatsApp, email and Cal.com are not connected.
 
 ## Run it
 
@@ -22,22 +22,18 @@ Open http://localhost:3003. The local database uses ports 54620 to 54629, so it 
 
 ## Demo steps
 
-1. Choose **Try the demo**. You get a private board with 70 leads from the last 90 days.
-2. Open **Enquiry form**, choose **Fill in an example** and send it.
-3. Choose **Send another enquiry**. Fill in the example again, but write the phone number another way, such as `614.555.0190`. Change the address too.
-4. Go to the lead board. There is one card for Marguerite Dell, marked "Asked 2 times".
-5. Open it. The history shows both enquiries and the new address, with a button to use it.
-6. Add a next action. The red warning goes away.
+The main story takes about a minute, on one screen.
 
-To see the messages, start a new demo or use a new phone number in the form:
+1. Choose **Try the demo**. The customer's phone is on the left and the owner's board on the right.
+2. On the phone, choose **Fill in an example** and **Send enquiry**. The reply arrives at once with free times, and a card appears under New.
+3. Choose **open booking page** in the message, then a time, then **Book this time**. The card moves to Booked, and the follow-ups stop.
 
-1. Open the new lead. The customer's phone already shows the first reply.
-2. Choose **Skip ahead to then**. The demo's clock moves to the next follow-up, and the phone receives it.
-3. Reply as the customer. The follow-ups stop, and the board shows "Needs a reply".
-4. On a new lead, choose **open booking page** in a message on the customer's phone. Choose a time and book it.
-5. Go back to the lead. It's now Booked, with the visit as its next action. The follow-ups have stopped, and the phone has the news.
-6. Choose **Change or cancel the visit** to do the same as the owner.
-7. On the board, choose **Message failed**, open Andre Whitlock and choose **Try again**.
+Then try the rest. **Start over** gives you a fresh board at any point.
+
+- **Follow-ups:** before booking, choose **Skip ahead to then**. The demo's clock moves, and the next follow-up arrives. Reply as the customer, and the rest stop.
+- **A failed message:** choose **See it and try again** after booking, then **Try again** on Andre Whitlock's lead.
+- **A customer who asks twice:** open **Enquiry form** and send the example again with the phone number written as `614.555.0190` and another address. There is still one card, marked "Asked 2 times". The lead has a button to use the new address.
+- **A changed visit:** open the lead and choose **Change or cancel the visit**.
 
 ## Rules for duplicates
 
@@ -91,6 +87,7 @@ Follow-ups stop when the customer replies, asks again or opts out, when a visit 
 - **Each business has its own clock.** Every rule reads the time from one database function. The tests move that clock through weeks in milliseconds, and a demo visitor can skip ahead without affecting anyone else.
 - **Only the next follow-up is planned,** once the last message was sent. There is never a queue of old messages to clean up.
 - **Texts are fixed.** Outside 24 hours of a customer's last message, WhatsApp allows only [approved templates](https://developers.facebook.com/documentation/business-messaging/whatsapp/messages/send-messages). A customer's name is used only if it looks like a name, so nobody can use the form to send a link to someone's phone.
+- **The split screen is made of the real parts.** The form, the messages, the booking page and the cards are the same components that customers and the owner use. Nothing in it is scripted.
 - **The sender can be replaced.** `src/lib/messaging/types.ts` is the whole interface. The simulator is the only version so far. The calendar works the same way, in `src/lib/calendar/types.ts`.
 
 - **The rules are in the database.** One function saves the customer, lead, message and history together or not at all. Unique indexes allow one customer for each phone number and one open lead for each customer, whichever program writes to them.
@@ -159,13 +156,15 @@ Run the first two one after the other, and not while a production server uses th
 
 Each of the nine ways to stop follow-ups is tested at four moments: before the first reply and before each follow-up. The clock then runs on for more than a week to check that nothing else arrives.
 
+A browser test plays the whole story at 360 and 1440 px without a page reload. A script that read every new text at 200 words a minute, and took 2 seconds to find each button, finished in 71 seconds. No real visitor has been timed.
+
 The tests were checked by breaking the rules on purpose. Without the enquiry lock 2 fail, without stopping 23 fail, without the calendar's lock and constraint 5 fail, and without the sending lock, the second check of opening hours or the second check of agreement 1 fails each.
 
 ## Known limits
 
 - Someone who enquires from a second phone number becomes a second customer. Matching on email could join two people who share an address, so it isn't done.
 - People who share one phone number become one customer.
-- The board refreshes when you come back to its tab, not while you watch it. Live updates come in step 4.
+- The board checks for changes every 15 seconds, and the split screen every 10. They aren't pushed the moment they happen.
 - The owner can accept details from an enquiry but can't type a correction.
 - The owner can't write messages in the app. They call, then choose **Mark as answered**.
 - Opening hours, days off and visit length are in the database and have no screen. Days off start with four US holidays.

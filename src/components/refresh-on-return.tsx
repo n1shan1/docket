@@ -3,13 +3,17 @@
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
-/** Shows new leads when the owner comes back to this tab. */
-export function RefreshOnReturn() {
+/** Shows what's new when someone comes back to this tab and, with "every", at that interval in milliseconds while they look at it. */
+export function RefreshOnReturn({ every }: { every?: number }) {
   const router = useRouter();
   useEffect(() => {
-    const refresh = () => document.visibilityState === "visible" && router.refresh();
+    const refresh = () => { if (document.visibilityState === "visible") router.refresh(); };
     document.addEventListener("visibilitychange", refresh);
-    return () => document.removeEventListener("visibilitychange", refresh);
-  }, [router]);
+    const timer = every && setInterval(refresh, every);
+    return () => {
+      document.removeEventListener("visibilitychange", refresh);
+      if (timer) clearInterval(timer);
+    };
+  }, [router, every]);
   return null;
 }

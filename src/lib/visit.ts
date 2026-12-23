@@ -2,6 +2,7 @@ import "server-only";
 import { admin } from "./admin";
 import { businessNow, myBusiness } from "./session";
 
+export type VisitPage = NonNullable<Awaited<ReturnType<typeof getVisit>>>;
 /** What the booking page may know. Whoever has the link can open it, so there is no phone number or address of the customer. */
 export async function getVisit(token: string) {
   if (!/^[0-9a-f-]{36}$/.test(token)) return null;

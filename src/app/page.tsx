@@ -17,9 +17,9 @@ export default async function Home() {
         <h1 className="text-4xl leading-[1.08] font-extrabold sm:text-6xl">One customer. One lead. Even if they ask twice.</h1>
         <p className="mt-5 max-w-[34rem] text-lg">A lead board for a roofing company. Enquiries from the website form land on one board, repeats join the lead that&rsquo;s already open, and each customer gets a reply at once and follow-ups until a visit is booked.</p>
         <div className="mt-7">
-          {business ? <Link href="/pipeline" className="button text-lg">Open your board</Link> : <StartDemo />}
+          {business ? <Link href="/demo" className="button text-lg">Open your demo</Link> : <StartDemo />}
         </div>
-        <p className="mt-2 text-muted">No sign-up. You get a private board with 70 invented leads.</p>
+        <p className="mt-2 text-muted">No sign-up. Be the customer on a phone and watch the owner&rsquo;s board react. It takes about a minute.</p>
       </div>
       <div className="self-center" inert aria-hidden="true">
         <div className="grid grid-cols-2 gap-4 text-[0.9375rem] leading-snug">

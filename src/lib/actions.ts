@@ -13,7 +13,7 @@ import { STATUSES, type Status } from "./words";
 const FAILED = "That didn't save. Try again.";
 const id = z.uuid();
 
-/** Returns what went wrong. If nothing did, it opens the pipeline. */
+/** Returns what went wrong. If nothing did, it opens the demo. */
 export async function startDemo(): Promise<string | undefined> {
   const db = await session();
   if (!(await db.auth.getUser()).data.user) {
@@ -21,7 +21,19 @@ export async function startDemo(): Promise<string | undefined> {
     if (problem) return problem;
   }
   await db.rpc("start_demo").throwOnError();
-  redirect("/pipeline");
+  redirect("/demo");
+}
+
+/** Demo only. Deletes the visitor's board and sets up a fresh one, with the clock back at the real time. */
+export async function startOver(): Promise<string | undefined> {
+  const db = await session();
+  const [{ data: visitor }, business] = await Promise.all([db.auth.getUser(), myBusiness()]);
+  if (!visitor.user?.is_anonymous) return FAILED;
+  const { data: allowed } = await admin().rpc("allow_use", { p_client: `start over ${visitor.user.id}`, p_limit: 20 }).throwOnError();
+  if (!allowed) return "You've started over many times in the last hour. Try again later.";
+  if (business) await admin().from("business").delete().eq("id", business.id).eq("owner_id", visitor.user.id).throwOnError();
+  await db.rpc("start_demo").throwOnError();
+  redirect("/demo");
 }
 
 async function change(lead: string, values: { status?: Status; assigned_to?: string | null; next_action?: string | null; next_action_on?: string | null }) {

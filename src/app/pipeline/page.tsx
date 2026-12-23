@@ -42,7 +42,7 @@ export default async function PipelinePage({ searchParams }: PageProps<"/pipelin
   return (
     <>
       <Header business={business} />
-      <RefreshOnReturn />
+      <RefreshOnReturn every={15_000} />
       <main className="mx-auto w-full max-w-[90rem] flex-1 px-4 py-6 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
           <h1 className="text-3xl font-extrabold">Lead board</h1>
