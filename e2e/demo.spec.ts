@@ -28,7 +28,12 @@ for (const width of [360, 1440]) {
     await expect(card(page, "New")).toHaveCount(0);
     await expect(board(page).getByRole("region", { name: "What happened" })).toContainText("The customer booked a visit");
     await phone(page).getByRole("link", { name: "Back to messages" }).click();
-    await expect(phone(page)).toContainText("your visit from Harrow & Pike Roofing is booked for");
+    const news = phone(page).getByText("your visit from Harrow & Pike Roofing is booked for");
+    if (!(await news.waitFor({ timeout: 5000 }).then(() => true, () => false))) { // Closed in Ohio: news about a visit waits for opening hours.
+      await expect(board(page)).toContainText(/news about the visit/i);
+      await board(page).getByRole("button", { name: "Skip ahead to then" }).click();
+    }
+    await expect(news).toBeVisible();
     expect(await page.evaluate(() => (window as unknown as { kept?: boolean }).kept)).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   });
