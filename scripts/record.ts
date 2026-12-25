@@ -58,7 +58,7 @@ async function film() {
     await page.waitForTimeout(seconds * 1000);
   };
   await page.goto(site, { waitUntil: "networkidle" });
-  await say("You're on a roof when the enquiry comes in. Who answers it?", 5);
+  await say("An enquiry comes in while you're on a roof, or asleep. Who answers it?", 5);
   await start(page);
   await say("On the left, the customer's phone. On the right, the owner's board.", 5);
   await phone(page).getByRole("button", { name: "Fill in an example" }).click();
@@ -67,7 +67,7 @@ async function film() {
   await say("The reply arrives at once, with free times. A card appears under New.", 6);
   await board(page).getByRole("button", { name: "Skip ahead to then" }).click();
   await phone(page).getByText("Would you like us to come and look?").waitFor();
-  await say("No answer? One hour later, the first follow-up goes out by itself.", 6);
+  await say("No answer? The first follow-up goes out by itself, in opening hours.", 6);
   await phone(page).getByRole("link", { name: "open booking page" }).last().click();
   await chooseTime(page);
   await say("The customer chooses a free time. No account needed.", 5);
