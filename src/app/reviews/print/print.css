@@ -1,0 +1,188 @@
+/* One sheet of letter paper. On the screen an inch is a share of the width, on paper it's an inch. */
+main:has(> .letter) {
+  container-type: inline-size;
+}
+.letter {
+  --in: calc(min(100cqi, 44rem) / 8.5);
+  display: grid;
+  width: calc(var(--in) * 8.5);
+  height: calc(var(--in) * 11);
+  background: #fff;
+  color: #000;
+  line-height: 1.1;
+}
+.letter.door {
+  grid-template-columns: 1fr 1fr;
+}
+.letter.van {
+  --in: calc(min(100cqi, 60rem) / 11);
+  width: calc(var(--in) * 11);
+  height: calc(var(--in) * 8.5);
+}
+.piece {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+}
+.piece h2 {
+  font-weight: 800;
+  text-wrap: balance;
+}
+.piece-ask {
+  line-height: 1.25;
+  text-wrap: pretty;
+}
+.piece-address {
+  overflow-wrap: anywhere;
+}
+.piece-name {
+  font-weight: 600;
+  line-height: 1.25;
+}
+.piece-concept {
+  color: #46515a;
+}
+
+.door .piece {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: calc(var(--in) * 0.45) calc(var(--in) * 0.4) calc(var(--in) * 0.35);
+  text-align: center;
+}
+.door .piece + .piece {
+  border-left: 1px dashed #97a3ac;
+}
+.door .piece-hole {
+  position: relative;
+  width: calc(var(--in) * 1.6);
+  aspect-ratio: 1;
+  flex: none;
+  border: 1px dashed #97a3ac;
+  border-radius: 50%;
+}
+/* The cut that lets the card slide over a knob. */
+.door .piece-hole::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 100%;
+  width: calc(var(--in) * 1.4);
+  border-top: 1px dashed #97a3ac;
+}
+.door h2 {
+  margin-top: calc(var(--in) * 0.4);
+  font-size: calc(var(--in) * 0.52);
+  line-height: 1.02;
+}
+.door .piece-code {
+  width: calc(var(--in) * 3.3);
+  margin-block: calc(var(--in) * 0.16);
+}
+.door .piece-ask {
+  font-size: calc(var(--in) * 0.225);
+}
+.door .piece-address {
+  margin-top: calc(var(--in) * 0.14);
+  font-size: calc(var(--in) * 0.13);
+}
+.door .piece-name {
+  margin-top: auto;
+  font-size: calc(var(--in) * 0.19);
+}
+.door .piece-concept {
+  margin-top: calc(var(--in) * 0.08);
+  font-size: calc(var(--in) * 0.105);
+}
+
+.invoice .piece {
+  display: grid;
+  grid-template-columns: calc(var(--in) * 2.3) 1fr;
+  align-items: center;
+  gap: calc(var(--in) * 0.35);
+  padding-inline: calc(var(--in) * 0.4);
+}
+.invoice .piece + .piece {
+  border-top: 1px dashed #97a3ac;
+}
+.invoice h2 {
+  font-size: calc(var(--in) * 0.42);
+}
+.invoice .piece-ask {
+  margin-top: calc(var(--in) * 0.08);
+  font-size: calc(var(--in) * 0.19);
+}
+.invoice .piece-address {
+  margin-top: calc(var(--in) * 0.12);
+  font-size: calc(var(--in) * 0.13);
+}
+.invoice .piece-name {
+  margin-top: calc(var(--in) * 0.12);
+  font-size: calc(var(--in) * 0.16);
+}
+.invoice .piece-concept {
+  margin-top: calc(var(--in) * 0.04);
+  font-size: calc(var(--in) * 0.105);
+}
+
+.van .piece {
+  display: grid;
+  grid-template-columns: calc(var(--in) * 5.9) 1fr;
+  align-items: center;
+  gap: calc(var(--in) * 0.35);
+  padding: calc(var(--in) * 0.4);
+}
+.van h2 {
+  font-size: calc(var(--in) * 0.74);
+  line-height: 1;
+}
+.van .piece-ask {
+  margin-top: calc(var(--in) * 0.25);
+  font-size: calc(var(--in) * 0.3);
+}
+.van .piece-address {
+  margin-top: calc(var(--in) * 0.2);
+  font-size: calc(var(--in) * 0.16);
+}
+.van .piece-name {
+  margin-top: calc(var(--in) * 0.3);
+  font-size: calc(var(--in) * 0.24);
+}
+.van .piece-concept {
+  margin-top: calc(var(--in) * 0.1);
+  font-size: calc(var(--in) * 0.13);
+}
+
+@page {
+  size: letter portrait;
+  margin: 0;
+}
+@page wide {
+  size: letter landscape;
+  margin: 0;
+}
+@media print {
+  body > header,
+  body > footer,
+  .no-print {
+    display: none;
+  }
+  body:has(.letter) {
+    display: block;
+    min-height: 0;
+    background: #fff;
+  }
+  main:has(> .letter) {
+    container-type: normal;
+    max-width: none;
+    padding: 0;
+  }
+  .letter,
+  .letter.van {
+    --in: 1in;
+    break-after: avoid;
+  }
+  .letter.van {
+    page: wide;
+  }
+}

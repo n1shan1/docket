@@ -1,10 +1,10 @@
 # Docket
 
-A lead board for a service business. Every enquiry becomes one clear lead, gets a reply at once, and is followed up until a visit is booked. The customer books on a page with real free times, and no time can be booked twice.
+A lead board for a service business. Every enquiry becomes one clear lead, gets a reply at once, and is followed up until a visit is booked. The customer books on a page with real free times, and no time can be booked twice. When the job is done, every customer is asked for an honest review in the same way.
 
 This is a concept project. Harrow & Pike Roofing, its team and its customers are invented. Nothing is sent to anyone.
 
-**Status:** all four steps are built: the lead inbox, automatic messages, booking and a split-screen demo. The demo is live at https://docket.nishantdev.online. Messages go to a simulated phone, and the calendar is the app's own. Real WhatsApp, email and Cal.com are not connected.
+**Status:** all four steps are built: the lead inbox, automatic messages, booking and a split-screen demo. An add-on asks for reviews after the job. It is newer than the live demo at https://docket.nishantdev.online, which doesn't have it yet. Messages go to a simulated phone, and the calendar is the app's own. Real WhatsApp, email and Cal.com are not connected.
 
 ## Run it
 
@@ -36,6 +36,8 @@ Then try the rest of the demo. **Start over** gives you a fresh board at any poi
 - **A failed message:** choose **See it and try again** after booking, then **Try again** on Andre Whitlock's lead.
 - **A customer who asks twice:** open **Enquiry form** and send the example again with the phone number written as `614.555.0190` and another address. There is still one card, marked "Asked 2 times". The lead has a button to use the new address.
 - **A changed visit:** open the lead and choose **Change or cancel the visit**.
+- **A review:** after booking, choose **Finish the job**, then **Skip ahead to then**. Open the review page in the message. The owner sees that it was opened.
+- **All requests:** open **Reviews**. Each number opens its records, one request has failed, and **Print the code** shows the printed versions.
 
 ## Rules for duplicates
 
@@ -86,10 +88,37 @@ Follow-ups stop when the customer replies, asks again or opts out, when a visit 
 - **Double booking is prevented by the table itself.** A PostgreSQL exclusion constraint refuses overlapping appointments for one person, whichever program writes them.
 - **The booking page needs no account.** Its address holds a random ID, which is only sent to the customer. The enquiry form never shows it, because a stranger could type someone else's phone number there. The page shows the service, the time and who is coming, but not the customer's name, phone or address.
 
+## Rules for reviews
+
+| What happens | Result |
+|---|---|
+| The owner marks a job as done | One request, 2 hours later, in opening hours |
+| The same job is reported as done again, or five times at once | Still one request |
+| The page isn't opened | One reminder, 3 days after the request. No third message |
+| The page is opened | No reminder |
+| The job turns out not to be done, or is canceled | A planned request is dropped. One that was sent isn't sent again |
+| The customer wants no messages, or never agreed to any | Not asked, and the list says why |
+| The customer had another job in the last year | Not asked again |
+| The customer complains, before or after the request | Asked like everyone else |
+| A request fails | It waits for a person, who can send it once more |
+
+**Fair by design.** [Google's rules](https://support.google.com/contributionpolicy/answer/7400114) forbid paying for reviews, asking only happy customers and discouraging bad reviews. They were checked on December 25, 2026. Check them again before using this for a client, and get legal advice for the places you serve. In this app:
+
+- A complaint doesn't cancel the request. Most rules stop all messages when a customer writes back. Here, that would leave out exactly the unhappy ones.
+- The owner can't stop a single request. Only the customer's wish for no messages does.
+- The page never asks whether the customer is happy. Google's form and private help stand side by side, and a test compares the page of every customer in the demo.
+- The texts offer nothing and don't mention stars.
+
+**What the numbers mean.** "Opened" means that the page was visible in a browser. Programs that fetch links to check them don't count. "Google's form" means that the button was used. Neither proves that a review was written, and Google doesn't report who wrote one.
+
+**The printed code** leads to the same two choices, without knowing who scanned it. There is a door hanger, a strip for invoices and a large one for a van, each with its own count. The app draws the code itself (`src/lib/qr.ts`), at a level that still works when up to a quarter is damaged.
+
 ## Decisions
 
 - **Each business has its own clock.** Every rule reads the time from one database function. The tests move that clock through weeks in milliseconds, and a demo visitor can skip ahead without affecting anyone else.
 - **Only the next follow-up is planned,** once the last message was sent. There is never a queue of old messages to clean up.
+- **Reviews reuse the messages.** A request is a message like the others, so opening hours, agreement, failures and "never twice" work the same way and were already tested.
+- **No package for the QR code.** It's about 100 lines, and the result was checked with macOS's own reader: 23 of 23 texts from 1 to 151 characters.
 - **Texts are fixed.** Outside 24 hours of a customer's last message, WhatsApp allows only [approved templates](https://developers.facebook.com/documentation/business-messaging/whatsapp/messages/send-messages). A customer's name is used only if it looks like a name, so nobody can use the form to send a link to someone's phone.
 - **The split screen is made of the real parts.** The form, the messages, the booking page and the cards are the same components that customers and the owner use. Nothing in it is scripted.
 - **The sender can be replaced.** `src/lib/messaging/types.ts` is the whole interface. The simulator is the only version so far. The calendar works the same way, in `src/lib/calendar/types.ts`.
@@ -163,8 +192,9 @@ To see failures in the simulator, enquire with a phone number ending in 0198, wh
 
 ## Before connecting real WhatsApp and email
 
-- A Meta business account, a phone number and an approved template for each of the seven texts.
+- A Meta business account, a phone number and an approved template for each of the nine texts. Meta may count the two about reviews as marketing.
 - An email provider with a verified domain.
+- The review link from "Get more reviews" in the Google Business Profile, saved as `review_url`.
 - A webhook that checks the provider's signature and calls `receive_reply`. Without it, STOP would not work.
 - Delivery reports. "Sent" here means the sender accepted the message. WhatsApp reports later whether it arrived.
 - Protection against repeats at the provider. Meta's documentation doesn't say that it ignores a repeated message, so a retry after a lost connection could arrive twice.
@@ -189,7 +219,7 @@ Each of the nine ways to stop follow-ups is tested at four moments: before the f
 
 A browser test plays the whole story at 360 and 1440 px without a page reload. A script that read every new text at 200 words a minute, and took 2 seconds to find each button, finished in 71 seconds. No real visitor has been timed.
 
-The tests were checked by breaking the rules on purpose. Without the enquiry lock 2 fail, without stopping 23 fail, without the calendar's lock and constraint 5 fail, and without the sending lock, the second check of opening hours or the second check of agreement 1 fails each.
+The tests were checked by breaking the rules on purpose. Without the enquiry lock 2 fail, without stopping 23 fail, without the calendar's lock and constraint 5 fail, and without the sending lock, the second check of opening hours or the second check of agreement 1 fails each. If a reply also stopped review requests 2 would fail, and without the check for a second report of a finished job 1 would.
 
 ## Known limits
 
@@ -197,6 +227,9 @@ The tests were checked by breaking the rules on purpose. Without the enquiry loc
 - People who share one phone number become one customer.
 - The board checks for changes every 15 seconds, and the split screen every 10. They aren't pushed the moment they happen.
 - The owner can accept details from an enquiry but can't type a correction.
+- A job is marked as done by hand. A crew's app could call `record_job_done` for it, but nothing does yet.
+- The printed codes were read from pictures of the page, also tilted, blurred, dim and dirty. They haven't been printed on paper.
+- A demo's printed code stops working when the demo is deleted, within 25 hours.
 - The owner can't write messages in the app. They call, then choose **Mark as answered**.
 - Opening hours, days off and visit length are in the database and have no screen. Days off start with four US holidays.
 - Every service takes the same time, and nobody's outside calendar is read.

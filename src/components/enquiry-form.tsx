@@ -112,8 +112,8 @@ export function EnquiryForm({ form, services, phone, demo, inPhone }: { form: st
       </div>
       {row("email", "Email", <input {...input("email")} type="email" autoComplete="email" maxLength={200} />, true)}
       <fieldset>
-        <legend className="font-semibold">May we also message you about this enquiry?</legend>
-        <p className="text-muted">If you choose neither, we&rsquo;ll call.</p>
+        <legend className="font-semibold">May we also message you about this job?</legend>
+        <p className="text-muted">That includes asking for a review when it&rsquo;s done. If you choose neither, we&rsquo;ll call.</p>
         {([["whatsappConsent", "Yes, by WhatsApp"], ["emailConsent", "Yes, by email"]] as const).map(([name, label]) => (
           <label key={name} className="flex min-h-11 cursor-pointer items-center gap-3"><input type="checkbox" name={name} className="size-5 accent-ink" />{label}</label>
         ))}

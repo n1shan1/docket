@@ -4,10 +4,13 @@ import { FollowUps } from "@/components/landing/follow-ups";
 import { NightScene, Street } from "@/components/landing/night-scene";
 import { Tilt } from "@/components/landing/tilt";
 import { Words } from "@/components/landing/words";
+import { Hanger } from "@/components/hanger";
+import { QrCode } from "@/components/qr-code";
 import { StartDemo } from "@/components/start-demo";
 import { TCard } from "@/components/tcard";
 import { contactUrl } from "@/lib/contact";
 import { myBusiness } from "@/lib/session";
+import { siteAddress } from "@/lib/site";
 import type { Card } from "@/lib/store";
 
 // The cards on this page use a fixed week, so they look the same on every visit.
@@ -31,15 +34,23 @@ const DEMO_STEPS = [
   "Read the reply on a phone.",
   "Choose a time for the visit.",
   "See the card move to Booked on the owner’s board.",
+  "Finish the job, and open the review request.",
 ];
 const PARTS = [
   ["Messages", "A simulated phone. Nothing is sent.", "Your WhatsApp Business number and your email."],
   ["Calendar", "The app’s own.", "The app’s own, or Cal.com."],
   ["Enquiries", "A sample roofing form.", "The form on your website. The app also takes requests from an AI receptionist."],
+  ["Reviews", "The page stops where Google’s form would open.", "Your own Google review link."],
   ["Rules", "Sample hours, services and crew.", "Your hours, days off, services, crew and wording."],
+];
+const FAIR = [
+  ["Everyone is asked.", "Also a customer who complained."],
+  ["Private help stands beside the public review.", "Never in place of it, and nobody is asked first whether they’re happy."],
+  ["Nothing is offered in return.", "No discount and no gift. Google forbids both."],
 ];
 const QUESTIONS = [
   ["Does it message people who didn’t agree?", "No. The form asks for each channel, and without a yes nothing is sent. It isn’t for cold messages or bulk campaigns."],
+  ["Can I ask only happy customers for a review?", "No. Google forbids it, so there is no switch for it. Everyone with a finished job is asked the same way."],
   ["Is it AI?", "No. The messages are fixed texts, and rules decide when they go. You always know what a customer was told."],
   ["Can customers change a visit?", "Yes, from the link in their message. They don’t need an account."],
   ["What happens to what I type in the demo?", "Only you can see your demo. It’s deleted within 25 hours."],
@@ -48,7 +59,7 @@ const heading = "text-3xl leading-[1.1] font-extrabold sm:text-[2.75rem]";
 const wrap = "mx-auto w-full max-w-6xl px-4 sm:px-6";
 
 export default async function Home() {
-  const business = await myBusiness();
+  const [business, site] = await Promise.all([myBusiness(), siteAddress()]);
   const contact = contactUrl();
   const demo = (light = false) => business
     ? <Link href="/demo" className={`button ${light ? "light " : ""}text-lg`}>Open your demo</Link>
@@ -148,16 +159,36 @@ export default async function Home() {
           </div>
         </section>
 
+        <section id="reviews" aria-labelledby="h-reviews" className="scroll-mt-4 overflow-clip border-t border-edge">
+          <div className={`${wrap} grid items-stretch gap-x-16 lg:grid-cols-[1fr_1.1fr]`}>
+            <div className="self-center py-14 sm:py-20">
+              <h2 id="h-reviews" className={heading}>The job is done. Now it asks for a review.</h2>
+              <p className="mt-4 max-w-[34rem] text-lg">Two hours after the work, the customer gets a message with a link to your Google review form. If they don&rsquo;t open it, one reminder follows. For vans, invoices and front doors, there is a code to print.</p>
+              <ul className="mt-7 grid max-w-[34rem] gap-5">
+                {FAIR.map(([rule, why]) => <li key={rule}><p className="font-extrabold">{rule}</p><p>{why}</p></li>)}
+              </ul>
+            </div>
+            <div className="front-door">
+              <Hanger brush className="front-door-card">
+                <p className="text-[1.7rem] leading-[1.05] font-extrabold">We worked on your house today.</p>
+                <QrCode url={site} className="mx-auto my-3 w-full max-w-44" />
+                <p className="text-[0.9375rem] leading-snug">Scan it to write an honest review on Google, or to tell only us what isn&rsquo;t right.</p>
+              </Hanger>
+              <p className="front-door-note">This sample code works. It opens this page on your phone.</p>
+            </div>
+          </div>
+        </section>
+
         <section className="bg-slot py-14 sm:py-20">
           <div className={wrap}>
             <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
               <div>
                 <h2 className={heading}>What you do in the demo</h2>
-                <p className="mt-3 max-w-[36rem] text-lg">Nothing is really sent. It takes about a minute.</p>
+                <p className="mt-3 max-w-[36rem] text-lg">Nothing is really sent. The first four steps take about a minute.</p>
               </div>
               {demo()}
             </div>
-            <ol className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <ol className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-5">
               {DEMO_STEPS.map((step, i) => (
                 <li key={step} className="flex items-baseline gap-3 border-t-4 border-edge pt-3 rail-step motion-reduce:border-ink">
                   <span className="text-2xl font-extrabold">{i + 1}</span>

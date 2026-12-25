@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, type ReactNode } from "react";
 import { acceptDetail, assign, changeStatus, finishNextAction, markAnswered, optOut, replyAsCustomer, retryMessage, setNextAction, skipAhead, stopMessages } from "@/lib/actions";
+import { finishAfterVisit, jobNotDone, markJobDone } from "@/lib/review-actions";
 import { STATUS, STATUSES } from "@/lib/words";
 
 const FAILED = "That didn't save. Try again.";
@@ -81,9 +82,9 @@ export function UseDetail({ message, field, label }: { message: string; field: s
   );
 }
 
-const DO = { retry: retryMessage, skip: skipAhead, stop: stopMessages, optOut, answered: markAnswered };
+const DO = { retry: retryMessage, skip: skipAhead, stop: stopMessages, optOut, answered: markAnswered, done: markJobDone, notDone: jobNotDone, finish: finishAfterVisit };
 /** One button for one change, with its own waiting and error states. */
-export function ActionButton({ action, target, label, busy, main }: { action: keyof typeof DO; target: string; label: string; busy: string; main?: boolean }) {
+export function ActionButton({ action, target, label, busy, main }: { action: keyof typeof DO; target: string; label: ReactNode; busy: string; main?: boolean }) {
   const { pending, run, problem } = useChange();
   return (
     <div>

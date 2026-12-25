@@ -8,9 +8,9 @@ export interface Outgoing {
   to: string;
   /** Which fixed text this is. WhatsApp sends approved templates by name. */
   step: string;
-  /** Holds BOOKING_LINK where the link belongs. A real sender puts the site's address and "link" there, or uses a button. */
+  /** Holds BOOKING_LINK or REVIEW_LINK where the link belongs. A real sender puts the site's address and "link" there, or uses a button. */
   body: string;
-  /** The path of the customer's booking page. */
+  /** The path of the customer's booking page or review page. */
   link: string;
   /** 1 for the first try. */
   attempt: number;

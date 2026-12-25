@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Header } from "@/components/header";
 import { AutoMessages } from "@/components/auto-messages";
+import { Header } from "@/components/header";
+import { JobBox } from "@/components/job-box";
 import { ActionButton, AssignControl, NextAction, StatusControl, UseDetail } from "@/components/lead-controls";
 import { Phone } from "@/components/phone";
 import { RefreshOnReturn } from "@/components/refresh-on-return";
@@ -63,7 +64,7 @@ export default async function LeadPage({ params }: PageProps<"/leads/[id]">) {
                 {isOpen(lead.status) && <Link href={`/visit/${lead.booking_token}?by=owner`} className="button quiet mt-3">{ahead ? "Change or cancel the visit" : visit ? "Book another visit" : "Book a visit for the customer"}</Link>}
               </section>
             )}
-            <AutoMessages lead={lead} timeZone={business.time_zone} />
+            {lead.status === "won" ? <JobBox lead={lead} timeZone={business.time_zone} /> : <AutoMessages lead={lead} timeZone={business.time_zone} />}
             <section aria-labelledby="history" className="sheet p-4 sm:p-6">
               <h2 id="history" className="text-xl font-extrabold">History</h2>
               <ol className="mt-2 divide-y divide-rule">

@@ -1,5 +1,5 @@
 import type { Lead } from "./store";
-import { BOOKING_LINK, CHANNEL, formatDay, formatVisit, SOURCE, STATUS, STEP, STOPPED, URGENCY } from "./words";
+import { BOOKING_LINK, CHANNEL, formatDay, formatVisit, REVIEW_LINK, SOURCE, STATUS, STEP, STOPPED, URGENCY } from "./words";
 
 const FIELDS = { name: "Name", email: "Email", address: "Address", service: "Service" } as const;
 export type Entry = { id: string; time: string; title: string; body?: string; /** Details that differ from what's saved. */ differs: { message: string; field: string; label: string; value: string }[] };
@@ -14,7 +14,8 @@ export function history(lead: Lead, today: string, timeZone: string): Entry[] {
   // Planned and stopped messages aren't history. The lead page shows them on their own.
   const happened = lead.messages.filter((m) => m.sent_at);
   const messages = happened.map((m): Entry => {
-    if (m.direction === "outbound") return { id: m.id, time: m.sent_at!, title: `${STEP[m.step!]} sent by ${CHANNEL[m.channel]}`, body: m.body.replace(BOOKING_LINK, "open booking page."), differs: [] };
+    if (m.direction === "outbound") return { id: m.id, time: m.sent_at!, title: `${STEP[m.step!]} sent by ${CHANNEL[m.channel]}`, body: m.body.replace(BOOKING_LINK, "open booking page.").replace(REVIEW_LINK, "open review page."), differs: [] };
+    if (m.channel === "review_page") return { id: m.id, time: m.sent_at!, title: "The customer wrote to you privately on the review page", body: m.body, differs: [] };
     if (m.channel in CHANNEL) return { id: m.id, time: m.sent_at!, title: `The customer wrote by ${CHANNEL[m.channel]}`, body: m.body, differs: [] };
     const details = record(m.details);
     const asked = [text(details.service), URGENCY[text(details.urgency)]?.toLowerCase()].filter(Boolean).join(", ");
@@ -48,6 +49,10 @@ function describe(action: string, d: Record<string, unknown>, today: string, tim
     case "opted_out": return "The customer asked for no messages";
     case "opted_in": return "The customer agreed to messages again";
     case "answered": return "Marked as answered";
+    case "job_done": return "The job is done";
+    case "job_reopened": return "The job isn’t done yet after all";
+    case "review_opened": return "The customer opened the review page";
+    case "review_google": return "The customer opened Google’s review form";
     case "detail_changed": return `${FIELDS[text(d.field) as keyof typeof FIELDS]} changed to ${text(d.to)}`;
   }
 }

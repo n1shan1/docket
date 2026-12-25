@@ -177,3 +177,39 @@
     background: rgb(255 255 255 / 0.14);
   }
 }
+
+/* A card with a round hole that hangs on a door knob. The hole is larger than the knob, so it rests on the knob's top. */
+.hanger {
+  --hole: 3.25rem;
+  position: relative;
+}
+.hanger-knob {
+  position: absolute;
+  z-index: 1;
+  top: 0.75rem;
+  left: 50%;
+  width: 5rem;
+  translate: -50% 0;
+}
+.hanger-swing {
+  transform-origin: 50% 1.5rem;
+  filter: drop-shadow(0 10px 14px rgb(27 32 36 / 0.22));
+}
+.hanger-card {
+  --hole-at: 50% 4.6rem;
+  position: relative;
+  border-radius: 4px;
+  background: #fff;
+  padding: 9.25rem clamp(1.1rem, 5vw, 2.75rem) clamp(1.5rem, 5vw, 2.5rem);
+  mask: radial-gradient(circle var(--hole) at var(--hole-at), transparent 99%, #000);
+}
+/* The cut from the edge to the hole. */
+.hanger-card::before {
+  content: "";
+  position: absolute;
+  top: 4.6rem;
+  left: 0;
+  width: calc(50% - var(--hole));
+  height: 2px;
+  background: var(--color-steel);
+}

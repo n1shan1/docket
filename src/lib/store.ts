@@ -44,14 +44,15 @@ export async function getLead(id: string) {
   const db = await session();
   const { data: lead } = await db.from("lead").select("*, customer(*)").eq("id", id).maybeSingle().throwOnError();
   if (!lead) return null;
-  const [{ data: messages }, { data: activity }, { data: team }, { data: others }, { data: deliveries }, { data: visits }] = await Promise.all([
+  const [{ data: messages }, { data: activity }, { data: team }, { data: others }, { data: deliveries }, { data: visits }, { data: review }] = await Promise.all([
     db.from("message").select("id, direction, channel, body, details, sent_at, due_at, step, delivery_status, failure").eq("lead_id", id).order("sent_at").throwOnError(),
     db.from("activity").select("id, action, actor, detail, created_at").eq("record_type", "lead").eq("record_id", id).order("id").throwOnError(),
     db.from("team_member").select("id, name").order("name").throwOnError(),
     db.from("lead").select("id, service, status, created_at").eq("customer_id", lead.customer_id).neq("id", id).order("created_at", { ascending: false }).throwOnError(),
     db.from("simulated_delivery").select("send_key, channel, body, received_at").eq("lead_id", id).throwOnError(),
     db.from("appointment").select("starts_at, status, team_member(name)").eq("lead_id", id).neq("status", "canceled").order("created_at", { ascending: false }).limit(1).throwOnError(),
+    db.from("review_request").select("token, skipped, opened_at, google_at, help_at").eq("lead_id", id).maybeSingle().throwOnError(),
   ]);
-  return { ...lead, messages, activity, team, others, deliveries, visit: visits.at(0) };
+  return { ...lead, messages, activity, team, others, deliveries, visit: visits.at(0), review };
 }
 export type Lead = NonNullable<Awaited<ReturnType<typeof getLead>>>;

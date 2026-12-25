@@ -111,6 +111,17 @@
 .mini-later span:first-child { display: block; font-size: 1.5em; color: var(--color-muted); }
 .mini-later b { font-size: 2em; font-weight: 800; white-space: nowrap; }
 .mini-strike { position: absolute; left: 1em; right: 1em; top: 50%; height: 0.35em; background: var(--color-ink); rotate: -7deg; }
+/* A front door that reaches past the edge of the page, with the frame on its left. */
+.front-door { position: relative; display: grid; justify-items: start; align-content: center; gap: 1.5rem; margin-inline: -1rem -50vw; padding: 3.5rem 50vw 3rem 1.75rem; min-height: 40rem; border-left: 1.1rem solid #eef2f5; background: linear-gradient(90deg, rgb(0 0 0 / 0.45), transparent 1.2rem), var(--color-ink); color: #fff; }
+.front-door::before, .front-door::after { content: ""; position: absolute; left: 23rem; right: 3rem; border: 2px solid #3a454d; box-shadow: inset 2px 2px 0 #0d1114, 2px 2px 0 #0d1114; }
+.front-door::before { top: 3rem; height: 38%; }
+.front-door::after { bottom: 3rem; height: 38%; }
+.front-door-card { width: 17.5rem; color: var(--color-ink); text-align: center; }
+.front-door-card .hanger-card { padding: 8.6rem 1.4rem 1.6rem; }
+.front-door-card .hanger-card::before { background: var(--color-ink); }
+.front-door-note { position: relative; max-width: 17.5rem; font-size: 0.9375rem; color: var(--color-slot); }
+@media (min-width: 40rem) { .front-door { margin-left: 0; padding-left: 4rem; } .front-door::before, .front-door::after { left: 27rem; } }
+
 .join-line { stroke-dasharray: 1; }
 
 @media (prefers-reduced-motion: no-preference) {
