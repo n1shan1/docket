@@ -4,7 +4,7 @@ A lead board for a service business. Every enquiry becomes one clear lead, gets 
 
 This is a concept project. Harrow & Pike Roofing, its team and its customers are invented. Nothing is sent to anyone.
 
-**Status:** all four steps are built: the lead inbox, automatic messages, booking and a split-screen demo. An add-on asks for reviews after the job. It is newer than the live demo at https://docket.nishantdev.online, which doesn't have it yet. Messages go to a simulated phone, and the calendar is the app's own. Real WhatsApp, email and Cal.com are not connected.
+**Status:** all four steps are built: the lead inbox, automatic messages, booking and a split-screen demo. An add-on asks for reviews after the job. The demo is live at https://docket.nishantdev.online, with the reviews since December 25, 2026. Messages go to a simulated phone, and the calendar is the app's own. Real WhatsApp, email and Cal.com are not connected.
 
 ## Run it
 
